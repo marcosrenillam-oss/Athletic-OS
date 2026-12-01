@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
+import { Share2, Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
 import type { BadgeTier, UnlockedAchievement } from '@/engine/achievements';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
@@ -9,7 +9,8 @@ import { sportById } from '@/data/catalog';
 import { SportBadge } from '@/components/SportIcon';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bar, SectionHead, TopBar } from '@/ui/ui';
+import { Bar, SectionHead, toast, TopBar } from '@/ui/ui';
+import { shareCard } from '@/features/social/share';
 import { RankBadge } from '@/components/Art';
 import { BodyMap } from '@/components/BodyMap';
 import { computeMuscleStatus } from '@/engine/muscles';
@@ -89,6 +90,19 @@ export const RanksScreen = () => {
           <span style={{ width: `${d.level.progress * 100}%` }} />
         </div>
         <div className="tiny muted kbd-num mt-8">{fmtNumber(d.level.into)} / {fmtNumber(d.level.needed)} XP · {fmtNumber(d.xp.total)} XP total</div>
+        <button
+          className="btn sm mt-16"
+          style={{ borderRadius: 999 }}
+          onClick={async () => {
+            const r = await shareCard(
+              { sport: 'gym', eyebrow: 'Mi rango', accent: '#f5c84b', title: d.rank.rank.name, stats: [['Nivel', String(d.level.level)], ['XP total', fmtNumber(d.xp.total)], ['Récords', fmtNumber(d.prCount)], ['Insignias', `${unlocked.length}/${d.achievements.length}`]] },
+              `Rango ${d.rank.rank.name} · nivel ${d.level.level} en ATHLETIC OS`,
+            );
+            if (r === 'downloaded') toast('Imagen descargada');
+          }}
+        >
+          <Share2 size={14} /> Compartir mi rango
+        </button>
       </div>
 
       {muscleTop.length > 0 && (

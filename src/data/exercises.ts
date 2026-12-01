@@ -1,5 +1,6 @@
 import type { Exercise } from '@/domain/types';
 import { EXTRA_EXERCISES } from './exercises2';
+import { EXTRA_EXERCISES_3 } from './exercises3';
 
 /**
  * Catálogo base de ejercicios. Cada ejercicio está definido a mano, sin duplicados.
@@ -953,6 +954,6 @@ const BASE: Exercise[] = [
   }),
 ];
 
-export const EXERCISES: Exercise[] = [...BASE, ...EXTRA_EXERCISES];
+export const EXERCISES: Exercise[] = [...BASE, ...EXTRA_EXERCISES, ...EXTRA_EXERCISES_3];
 
 export const EXERCISE_MAP: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((x) => [x.id, x]));

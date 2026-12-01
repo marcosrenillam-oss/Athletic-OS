@@ -1,4 +1,7 @@
-import { CheckCircle2, Flag, Trophy, X } from 'lucide-react';
+import { CheckCircle2, Flag, Share2, Trophy, X } from 'lucide-react';
+import { Avatar } from '@/components/Avatar';
+import { buildSnapshot, encodeSnapshot, friendLink } from '@/features/social/athleteCode';
+import { shareLink } from '@/features/social/share';
 import { useStore } from '@/store/store';
 import { CHALLENGES, challengeById } from '@/data/challenges';
 import { challengeProgress } from '@/engine/challenges';
@@ -38,7 +41,35 @@ export const ChallengesScreen = () => {
               </div>
               <div className="row between small mt-16"><span className="bold">{fmtChallenge(c.def, c.pr.current)}</span><span className="muted">de {fmtChallenge(c.def, c.pr.target)}</span></div>
               <div className="mt-4"><Bar value={c.pr.ratio} color="var(--accent)" height={7} /></div>
-              <div className="tiny muted mt-8">Termina el {formatDate(c.pr.endsOn, { weekday: true })}</div>
+              <div className="row between mt-8">
+                <span className="tiny muted">Termina el {formatDate(c.pr.endsOn, { weekday: true })}</span>
+                <button
+                  className="btn ghost sm"
+                  onClick={async () => {
+                    const snap = buildSnapshot(useStore.getState());
+                    if (!snap) return;
+                    const r = await shareLink(`Reto: ${c.def.name}`, `Te reto en ATHLETIC OS: ${c.def.description}. ¡Únete!`, friendLink(encodeSnapshot(snap), `&join=${c.id}`));
+                    if (r === 'copied') toast('Enlace de invitación copiado');
+                  }}
+                >
+                  <Share2 size={14} /> Invitar
+                </button>
+              </div>
+              {st.friends.filter((f) => f.ch.some((x) => x.id === c.id)).length > 0 && (
+                <div className="stack mt-8" style={{ ['--gap' as string]: '8px' }}>
+                  {st.friends
+                    .flatMap((f) => f.ch.filter((x) => x.id === c.id).map((x) => ({ f, x })))
+                    .map(({ f, x }) => (
+                      <div key={f.id + x.j} className="row">
+                        <Avatar config={f.av} size={26} ring={false} />
+                        <div className="grow">
+                          <div className="row between tiny"><span className="bold">{f.n}</span><span className="muted">{fmtChallenge(c.def, x.c)}</span></div>
+                          <div className="mt-4"><Bar value={x.t ? x.c / x.t : 0} color="var(--blue-2)" height={4} /></div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
             </div>
           ))}
         </div>

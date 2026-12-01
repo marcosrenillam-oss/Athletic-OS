@@ -49,7 +49,7 @@ Principio clave: solo se guardan hechos (entrenamientos, planes, registros de re
 | 4. Smart Coach | Hecho (motor de reglas). Intérprete de peticiones en lenguaje natural, 3 opciones por petición, sustituir/quitar ejercicios, ajustar duración e intensidad, planes semanales y de 4 semanas, programas. |
 | 5. Rendimiento | Hecho. Estadísticas por semana/mes/año con comparativas, evolución de fuerza, récords con historial, mapa muscular interactivo, XP, rangos, niveles por deporte/ejercicio, 22 insignias. |
 | 6. Planificación | Hecho. Calendario día/semana/mes, mover/omitir/repetir sesiones, partidos y descansos, registro de recuperación, control de carga (sRPE, ratio agudo:crónico). |
-| 7. Comunidad | Parcial: retos individuales con plazo. Amigos, retos grupales y clasificaciones requieren servidor. |
+| 7. Comunidad | Hecho sin servidor: compartir entrenamientos, récords y rango como imagen; amigos por enlace de atleta; clasificación; retos individuales y en grupo. |
 
 ## Identidad visual
 
@@ -62,6 +62,6 @@ Basada en la imagen de referencia: fondo negro/grafito, botones principales clar
 
 ## Pendiente y limitaciones conocidas
 
-- **Catálogo**: unos 180 ejercicios definidos a mano frente al objetivo de 1.000. Las sesiones y programas se generan combinando el catálogo con reglas, no son 500 sesiones escritas una a una. Crecerá por lotes revisados.
+- **Catálogo**: unos 235 ejercicios definidos a mano frente al objetivo de 1.000. Las sesiones y programas se generan combinando el catálogo con reglas, no son 500 sesiones escritas una a una. Crecerá por lotes revisados.
 - **Imágenes de ejercicios**: se usa el mapa anatómico con los músculos implicados; no hay fotos ni ilustraciones por ejercicio.
-- **Comunidad**: hay retos individuales; amigos, retos grupales y clasificaciones requieren un servidor.
+- **Comunidad**: funciona sin servidor mediante enlaces (amigos, clasificación, retos en grupo, compartir). No hay actualización en tiempo real: los datos de un amigo se refrescan cuando envía un enlace nuevo.

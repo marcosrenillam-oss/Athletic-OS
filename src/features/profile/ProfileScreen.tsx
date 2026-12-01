@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Award, CalendarDays, Flag, ChevronRight, CircleHelp, Database, History, Pencil, Settings, SlidersHorizontal, Target } from 'lucide-react';
+import { Award, CalendarDays, Flag, Users, ChevronRight, CircleHelp, Database, History, Pencil, Settings, SlidersHorizontal, Target } from 'lucide-react';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
 import { Avatar } from '@/components/Avatar';
@@ -24,6 +24,7 @@ export const ProfileScreen = () => {
     { icon: Settings, label: 'Configuración', to: '/profile/settings' },
     { icon: Award, label: 'Rangos y logros', to: '/progress/ranks' },
     { icon: Flag, label: 'Mis retos', to: '/progress/challenges' },
+    { icon: Users, label: 'Amigos y clasificación', to: '/friends' },
     { icon: History, label: 'Historial', to: '/train/history' },
     { icon: Database, label: 'Datos y privacidad', to: '/profile/data' },
     { icon: CircleHelp, label: 'Ayuda y soporte', to: '/profile/help' },

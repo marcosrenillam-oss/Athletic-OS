@@ -5,6 +5,7 @@ import type {
   ActiveSession,
   Exercise,
   ExerciseEntry,
+  FriendSnapshot,
   Goal,
   PersistedState,
   PlannedSession,
@@ -126,6 +127,7 @@ const initial: PersistedState = {
   recovery: [],
   goals: [],
   challenges: [],
+  friends: [],
   demo: false,
 };
 
@@ -180,6 +182,8 @@ interface Actions {
   deleteGoal: (id: string) => void;
   joinChallenge: (id: string) => void;
   leaveChallenge: (id: string, joinedAt: string) => void;
+  upsertFriend: (f: FriendSnapshot) => 'added' | 'updated';
+  removeFriend: (id: string) => void;
 
   // Datos
   importData: (data: PersistedState) => void;
@@ -400,6 +404,12 @@ export const useStore = create<Store>()(
       },
       deleteGoal: (id) => setState((s) => ({ goals: s.goals.filter((g) => g.id !== id) })),
       joinChallenge: (id) => setState((s) => ({ challenges: [...s.challenges, { id, joinedAt: toISODate(new Date()) }] })),
+      upsertFriend: (f) => {
+        const exists = getState().friends.some((x) => x.id === f.id);
+        setState((s) => ({ friends: exists ? s.friends.map((x) => (x.id === f.id ? f : x)) : [...s.friends, f] }));
+        return exists ? 'updated' : 'added';
+      },
+      removeFriend: (id) => setState((s) => ({ friends: s.friends.filter((f) => f.id !== id) })),
       leaveChallenge: (id, joinedAt) => setState((s) => ({ challenges: s.challenges.filter((c) => !(c.id === id && c.joinedAt === joinedAt)) })),
 
       importData: (data) => {
@@ -430,6 +440,7 @@ export const useStore = create<Store>()(
         recovery: s.recovery,
         goals: s.goals,
         challenges: s.challenges,
+        friends: s.friends,
         demo: s.demo,
       }),
       migrate: (persisted) => migrate(persisted as PersistedState),
@@ -464,6 +475,7 @@ export const migrate = (data: Partial<PersistedState>): PersistedState => {
     recovery: data.recovery ?? [],
     goals: data.goals ?? [],
     challenges: data.challenges ?? [],
+    friends: data.friends ?? [],
   };
 };
 

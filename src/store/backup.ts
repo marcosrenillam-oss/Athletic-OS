@@ -19,6 +19,7 @@ export const exportData = () => {
     recovery: s.recovery,
     goals: s.goals,
     challenges: s.challenges,
+    friends: s.friends,
     demo: s.demo,
   };
   const blob = new Blob([JSON.stringify({ kind: EXPORT_KIND, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });

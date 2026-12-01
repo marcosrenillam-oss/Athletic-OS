@@ -404,5 +404,24 @@ export interface PersistedState {
   recovery: RecoveryLog[];
   goals: Goal[];
   challenges: { id: string; joinedAt: ISODate }[];
+  friends: FriendSnapshot[];
   demo: boolean; // true si se cargaron datos de demostración
+}
+
+/** Instantánea pública de un amigo, importada desde su enlace de atleta (sin servidor). */
+export interface FriendSnapshot {
+  v: 1;
+  id: string;
+  n: string; // nombre
+  av: Omit<AvatarConfig, 'photo'>;
+  lv: number; // nivel
+  rk: string; // id de rango
+  xp: number;
+  st: number; // racha diaria
+  sw: number; // racha semanal
+  pr: number; // récords
+  w: { s: number; m: number }[]; // últimas 4 semanas (0 = semana actual): sesiones y minutos
+  sp: string[]; // deportes principales
+  ch: { id: string; j: ISODate; c: number; t: number }[]; // retos activos
+  at: ISODate; // fecha de la instantánea
 }

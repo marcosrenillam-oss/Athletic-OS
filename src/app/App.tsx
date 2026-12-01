@@ -33,6 +33,7 @@ import { RecordsScreen } from '@/features/progress/RecordsScreen';
 import { BodyScreen } from '@/features/progress/BodyScreen';
 import { RanksScreen } from '@/features/progress/RanksScreen';
 import { ChallengesScreen } from '@/features/progress/ChallengesScreen';
+import { FriendsScreen } from '@/features/social/FriendsScreen';
 import { BrandLockup } from '@/components/Logo';
 
 const useHydrated = () => {
@@ -105,6 +106,7 @@ const Routed = () => {
       <Route path="/progress/body" element={<BodyScreen />} />
       <Route path="/progress/ranks" element={<RanksScreen />} />
       <Route path="/progress/challenges" element={<ChallengesScreen />} />
+      <Route path="/friends" element={<FriendsScreen />} />
       <Route path="/profile" element={<ProfileScreen />} />
       <Route path="/profile/edit" element={<ProfileEdit />} />
       <Route path="/profile/settings" element={<SettingsScreen />} />

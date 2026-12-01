@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ChevronRight, History as HistoryIcon, Pencil, Repeat, Trash2, Trophy, Zap } from 'lucide-react';
+import { ChevronRight, History as HistoryIcon, Pencil, Repeat, Share2, Trash2, Trophy, Zap } from 'lucide-react';
+import { shareCard } from '@/features/social/share';
 import type { SportId, WorkoutLog } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
@@ -199,6 +200,16 @@ export const LogDetail = () => {
             <Repeat size={16} /> Repetir
           </button>
         ) : null}
+        <button
+          className="btn"
+          aria-label="Compartir"
+          onClick={async () => {
+            const r = await shareCard({ sport: log.sport, eyebrow: `${def.name} · ${formatDate(log.date)}`, title: log.title, stats: [...stats.filter(([l]) => l !== 'RPE').slice(0, prs.length ? 3 : 4), ...(prs.length ? ([['Récords', String(prs.length)]] as [string, string][]) : [])] }, `${log.title} · ATHLETIC OS`);
+            if (r === 'downloaded') toast('Imagen descargada');
+          }}
+        >
+          <Share2 size={16} />
+        </button>
         <button className="btn grow" onClick={() => (log.gym ? setEdit(true) : nav(`/train/log/${log.sport}?edit=${log.id}`))}><Pencil size={16} /> Editar</button>
         <button className="btn danger" aria-label="Eliminar" onClick={async () => { if (await confirmAction('¿Eliminar entrenamiento?', { detail: 'Se recalcularán récords, XP y estadísticas.', danger: true, ok: 'Eliminar' })) { st.deleteLog(log.id); toast('Entrenamiento eliminado'); nav(-1); } }}>
           <Trash2 size={16} />

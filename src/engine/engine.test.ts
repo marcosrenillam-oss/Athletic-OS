@@ -204,7 +204,25 @@ describe('ampliaciones', () => {
     expect(f.fmtW(100)).toContain('kg');
   });
 
-  it('el catálogo ampliado supera los 160 ejercicios sin duplicados', () => {
-    expect(EXERCISES.length).toBeGreaterThan(160);
+  it('el catálogo ampliado supera los 220 ejercicios sin duplicados', () => {
+    expect(EXERCISES.length).toBeGreaterThan(220);
+  });
+});
+
+describe('comunidad sin servidor', () => {
+  it('el código de atleta se codifica, se valida y descarta datos peligrosos', async () => {
+    const { decodeSnapshot, encodeSnapshot } = await import('@/features/social/athleteCode');
+    const snap = { v: 1 as const, id: 'user_x', n: 'Lucía Ñ', av: { body: 'female' as const, hair: 'long' as const, skin: '#eec1a0', accent: '#3d7bff', hairColor: '#4a2f1d' }, lv: 12, rk: 'intermediate', xp: 2300, st: 4, sw: 3, pr: 9, w: [{ s: 3, m: 150 }], sp: ['gym'], ch: [{ id: 'week4', j: '2026-11-30', c: 2, t: 4 }], at: '2026-12-01' };
+    const back = decodeSnapshot(encodeSnapshot(snap));
+    expect(back.n).toBe('Lucía Ñ');
+    expect(back.ch[0].id).toBe('week4');
+    const evil = btoa(JSON.stringify({ v: 1, id: 'z', n: '<img src=x onerror=alert(1)>'.repeat(5), lv: 1e12, rk: 'hacker', av: { skin: 'url(javascript:1)' }, ch: [{ id: 'inventado', c: 1, t: 1 }] }));
+    const safe = decodeSnapshot(evil);
+    expect(safe.n.length).toBeLessThanOrEqual(40);
+    expect(safe.lv).toBeLessThanOrEqual(999);
+    expect(safe.rk).toBe('rookie');
+    expect(safe.av.skin).toBe('#eec1a0');
+    expect(safe.ch).toHaveLength(0);
+    expect(() => decodeSnapshot('no-es-un-codigo')).toThrow();
   });
 });

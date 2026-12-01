@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Trophy } from 'lucide-react';
+import { ChevronDown, ChevronUp, Share2, Trophy } from 'lucide-react';
+import { shareCard } from '@/features/social/share';
 import type { SportId } from '@/domain/types';
 import { useDerived } from '@/store/derived';
 import { sportById, SPORTS } from '@/data/catalog';
 import { SportBadge } from '@/components/SportIcon';
 import { LineChart } from '@/components/Charts';
-import { Chip, Empty, TopBar } from '@/ui/ui';
+import { Chip, Empty, toast, TopBar } from '@/ui/ui';
 import { formatDate } from '@/utils/date';
 import { fmtRecord } from './recordFormat';
 
@@ -68,7 +69,21 @@ export const RecordsScreen = () => {
                       </button>
                     ))}
                   </div>
-                  {r.exerciseId && <button className="btn ghost sm mt-8" style={{ paddingLeft: 0 }} onClick={() => nav(`/train/exercise/${r.exerciseId}`)}>Ver ejercicio</button>}
+                  <div className="row mt-8">
+                    {r.exerciseId && <button className="btn ghost sm" style={{ paddingLeft: 0 }} onClick={() => nav(`/train/exercise/${r.exerciseId}`)}>Ver ejercicio</button>}
+                    <button
+                      className="btn ghost sm"
+                      onClick={async () => {
+                        const res = await shareCard(
+                          { sport: r.sport, eyebrow: 'Récord personal', title: r.label, accent: '#f5c84b', stats: [['Marca', fmtRecord(r.value, r.unit)], ['Fecha', formatDate(r.date, { year: true })], ...(first && improvements > 0 ? ([['Primera marca', fmtRecord(first.value, r.unit)], ['Mejoras', String(improvements)]] as [string, string][]) : [])] },
+                          `Nuevo récord: ${r.label} ${fmtRecord(r.value, r.unit)}`,
+                        );
+                        if (res === 'downloaded') toast('Imagen descargada');
+                      }}
+                    >
+                      <Share2 size={14} /> Compartir
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

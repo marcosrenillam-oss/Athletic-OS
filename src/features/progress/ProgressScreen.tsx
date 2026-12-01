@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Award, ChevronLeft, ChevronRight, Clock, Dumbbell, Flag, Flame, History, PersonStanding, Route, Trophy } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight, Clock, Dumbbell, Flag, Users, Flame, History, PersonStanding, Route, Trophy } from 'lucide-react';
 import type { MuscleId, WorkoutLog } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
@@ -286,6 +286,7 @@ export const ProgressScreen = () => {
           { icon: Award, label: 'Rangos y logros', to: '/progress/ranks', c: 'var(--gold)' },
           { icon: Trophy, label: 'Récords', to: '/progress/records', c: 'var(--gold)' },
           { icon: Flag, label: 'Retos', to: '/progress/challenges', c: 'var(--accent)' },
+          { icon: Users, label: 'Amigos', to: '/friends', c: 'var(--blue-2)' },
           { icon: History, label: 'Historial', to: '/train/history', c: 'var(--cyan)' },
         ].map(({ icon: Icon, label: l, to, c }) => (
           <button key={to} className="card tap tight row" onClick={() => nav(to)}>

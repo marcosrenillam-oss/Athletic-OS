@@ -261,7 +261,7 @@ const FOCAL: Partial<Record<PhotoId, string>> = {
   recovery: 'center 30%',
   other: 'center 25%',
   home: 'center 60%',
-  welcome: 'center 20%',
+  welcome: 'center 45%',
 };
 
 /** Variantes de miniatura disponibles por deporte (además de la principal). */
