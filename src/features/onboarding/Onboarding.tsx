@@ -55,22 +55,35 @@ export const Onboarding = () => {
     nav('/', { replace: true });
   };
 
-  if (step === -1)
+  if (step === -1) {
+    // La bienvenida cabe siempre en una sola pantalla, también en el iPhone SE
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const short = vh < 760;
+    const heroH = Math.round(short ? vh * 0.36 : Math.min(420, vh * 0.46));
     return (
-      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <HeroPhoto id="welcome" height={Math.min(420, typeof window !== 'undefined' ? window.innerHeight * 0.5 : 380)} />
-        <div className="screen no-tabbar grow" style={{ display: 'flex', flexDirection: 'column', paddingTop: 0, marginTop: -40, position: 'relative' }}>
-          <BrandLockup />
-          <p className="center text-2 mt-8">Entrena. Progresa. Supera tus límites.</p>
-          <div className="stack mt-24" style={{ ['--gap' as string]: '10px', alignSelf: 'center' }}>
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <HeroPhoto id="welcome" height={heroH} />
+        <div className="grow" style={{ display: 'flex', flexDirection: 'column', minHeight: 0, padding: '0 16px calc(max(12px, var(--sa-b)) + 8px)', marginTop: short ? -24 : -40, position: 'relative' }}>
+          <BrandLockup compact={short} />
+          <p className="center text-2" style={{ marginTop: short ? 4 : 8, fontSize: short ? 14 : undefined }}>Entrena. Progresa. Supera tus límites.</p>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: short ? 'repeat(2, minmax(0, 1fr))' : '1fr',
+              gap: short ? '8px 10px' : 10,
+              alignSelf: 'center',
+              marginTop: short ? 14 : 24,
+              fontSize: short ? 13 : undefined,
+            }}
+          >
             {['Entrenador inteligente', 'Todos tus deportes', 'Sin suscripciones', 'Funciona sin conexión'].map((t) => (
-              <div key={t} className="row">
-                <Check size={18} color="var(--accent)" strokeWidth={3} />
+              <div key={t} className="row" style={{ ['--gap' as string]: '6px' }}>
+                <Check size={short ? 15 : 18} color="var(--accent)" strokeWidth={3} />
                 <span>{t}</span>
               </div>
             ))}
           </div>
-          <div className="grow" style={{ minHeight: 24 }} />
+          <div className="grow" style={{ minHeight: 12 }} />
           <button className="btn primary lg block" onClick={() => setStep(0)}>
             Comenzar <ArrowRight size={18} />
           </button>
@@ -78,6 +91,7 @@ export const Onboarding = () => {
         </div>
       </div>
     );
+  }
 
   const last = step === STEPS.length - 1;
   return (

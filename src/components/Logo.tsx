@@ -52,10 +52,10 @@ export const Wordmark = ({ size = 18 }: { size?: number }) => (
 );
 
 /** Logotipo grande centrado (bienvenida). */
-export const BrandLockup = () => (
-  <div className="center" style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
-    <LogoMark size={96} />
-    <span className="wordmark" style={{ fontSize: 34, ...silver }}>
+export const BrandLockup = ({ compact = false }: { compact?: boolean }) => (
+  <div className="center" style={{ display: 'grid', justifyItems: 'center', gap: compact ? 6 : 10 }}>
+    <LogoMark size={compact ? 60 : 96} />
+    <span className="wordmark" style={{ fontSize: compact ? 26 : 34, ...silver }}>
       Athletic OS
     </span>
   </div>

@@ -54,7 +54,7 @@ const useHydrated = () => {
 const ScrollTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    document.getElementById('scroller')?.scrollTo({ top: 0 });
   }, [pathname]);
   return null;
 };
@@ -64,7 +64,9 @@ const Shell = ({ children }: { children: ReactNode }) => {
   const hideTabs = pathname.startsWith('/train/session') || pathname.startsWith('/onboarding');
   return (
     <div className="app">
-      {children}
+      <main id="scroller" className="app-scroll">
+        {children}
+      </main>
       {!hideTabs && <TabBar />}
     </div>
   );

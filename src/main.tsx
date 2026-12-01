@@ -24,7 +24,8 @@ document.addEventListener('focusout', (e) => {
   const t = e.target as HTMLElement | null;
   if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) {
     setTimeout(() => {
-      window.scrollTo({ top: window.scrollY });
+      // la página debe estar siempre en su sitio; solo se desplaza el contenedor interno
+      window.scrollTo({ top: 0 });
     }, 60);
   }
 });

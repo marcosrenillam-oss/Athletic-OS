@@ -1274,3 +1274,46 @@ select {
 .grid-3 > * {
   min-width: 0;
 }
+
+/* ───────────── Pantalla fija como una app nativa ─────────────
+   La página nunca se desplaza ni rebota: solo se desplaza el contenido de la pantalla,
+   dentro de .app-scroll, y sin efecto rebote. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+}
+#root {
+  height: 100%;
+}
+.app {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+.app-scroll::-webkit-scrollbar {
+  display: none;
+}
+.screen {
+  min-height: 100%;
+}
+.splash {
+  min-height: 0;
+  height: 100%;
+}
