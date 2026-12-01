@@ -2,6 +2,15 @@
 
 Ecosistema personal de entrenamiento multideporte. PWA instalable en iPhone, funciona sin conexión y guarda todo en el dispositivo. Sin cuentas, sin suscripciones y sin IA de pago: el Smart Coach es un motor de reglas local.
 
+## App en línea
+
+**https://athletic-os-eight.vercel.app**
+
+Instalar en iPhone: abrir en **Safari** → botón Compartir → **Añadir a pantalla de inicio**. Se abre a pantalla completa, sin barra del navegador, sin zoom y funciona sin conexión.
+En Android (Chrome): menú ⋮ → **Instalar aplicación**.
+
+Se publica sola en Vercel con cada `git push` a la rama principal.
+
 ## Puesta en marcha
 
 ```bash
@@ -12,11 +21,9 @@ npm run build      # build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
 ```
 
-## Publicar e instalar en iPhone
+## Publicar en otro hosting
 
-1. Sube la carpeta `dist/` a cualquier hosting estático con HTTPS (Vercel, Netlify, GitHub Pages, Cloudflare Pages…). Las rutas usan `#`, así que no hace falta configurar redirecciones.
-2. Abre la URL en **Safari** del iPhone → botón Compartir → **Añadir a pantalla de inicio**.
-3. Se abre a pantalla completa y, tras la primera carga, funciona sin conexión.
+Sube la carpeta `dist/` a cualquier hosting estático con HTTPS (Netlify, GitHub Pages, Cloudflare Pages…). Las rutas usan `#`, así que no hace falta configurar redirecciones.
 
 Los datos viven en IndexedDB del dispositivo. Haz copias en **Perfil → Datos y privacidad → Exportar**.
 
