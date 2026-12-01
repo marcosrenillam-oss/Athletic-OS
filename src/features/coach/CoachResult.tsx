@@ -132,7 +132,7 @@ export const CoachResult = () => {
         {options.map((o) => (
           <PlanCard key={o.id} plan={o.plan}>
             <div className="mt-8">
-              <div className="small bold">{o.name}</div>
+              {!o.plan.title.endsWith(o.name) && o.plan.title !== o.name && <div className="small bold">{o.name}</div>}
               <div className="small muted">{o.difference}</div>
               <div className="tiny muted mt-4">{o.plan.summary}</div>
             </div>

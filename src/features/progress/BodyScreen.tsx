@@ -59,7 +59,7 @@ export const BodyScreen = () => {
           <div className="center"><BodyMap sex={sex} view="back" fills={fills} opacity={opacity} selected={sel} onSelect={setSel} height={300} /><div className="tiny muted">Trasera</div></div>
         </div>
         <div className="row mt-8" style={{ justifyContent: 'center' }}>
-          <Segmented value={sex} onChange={setSex} options={[{ id: 'female', label: 'Silueta femenina' }, { id: 'male', label: 'Silueta masculina' }]} />
+          <Segmented value={sex} onChange={setSex} options={[{ id: 'female', label: 'Femenina' }, { id: 'male', label: 'Masculina' }]} />
         </div>
       </div>
       {mode === 'rank' ? (

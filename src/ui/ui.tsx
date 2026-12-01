@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Minus, Plus, X } from 'lucide-react';
@@ -142,8 +142,17 @@ export const Chip = ({ on, onClick, children, color, small }: { on?: boolean; on
 
 export function ChipSelect<T extends string>({ options, value, onChange, multi, scroll }: { options: { id: T; label: ReactNode; color?: string }[]; value: T[] | T; onChange: (v: T[] | T) => void; multi?: boolean; scroll?: boolean }) {
   const sel = Array.isArray(value) ? value : [value];
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // En filas desplazables, muestra la opción seleccionada al abrir
+    const el = ref.current;
+    const on = el?.querySelector<HTMLElement>('.chip.on');
+    if (scroll && el && on && (on.offsetLeft + on.offsetWidth > el.scrollLeft + el.clientWidth || on.offsetLeft < el.scrollLeft)) {
+      el.scrollLeft = on.offsetLeft - 16;
+    }
+  }, [scroll]);
   return (
-    <div className={`chips ${scroll ? 'scroll' : ''}`}>
+    <div ref={ref} className={`chips ${scroll ? 'scroll' : ''}`}>
       {options.map((o) => (
         <Chip
           key={o.id}
@@ -160,7 +169,9 @@ export function ChipSelect<T extends string>({ options, value, onChange, multi, 
 
 export const Stepper = ({ value, onChange, step = 1, min = 0, max = 9999, unit, decimals = 0 }: { value: number | undefined; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; decimals?: number }) => {
   const [txt, setTxt] = useState(value === undefined ? '' : String(value));
-  useEffect(() => setTxt(value === undefined ? '' : String(value)), [value]);
+  useEffect(() => {
+    setTxt(value === undefined ? '' : String(value));
+  }, [value]);
   const commit = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v * 10 ** decimals) / 10 ** decimals)));
   return (
     <div className="stepper">

@@ -71,7 +71,7 @@ export const suggestNext = (logs: WorkoutLog[], exerciseId: string, targetReps =
   if (allTop && (avgRpe === undefined || avgRpe <= 8.5)) {
     const inc = Math.min(step, Math.max(1, roundTo(topWeight * 0.05, 0.5)));
     const next = roundTo(topWeight + Math.max(inc, step === 2 ? 2 : 2.5), step === 2 ? 1 : 2.5);
-    return { kind: 'increase', weightKg: next, reps: low, message: `Completaste ${high} reps en todas las series. Sube a ${next} kg y vuelve a ${low} reps.` };
+    return { kind: 'increase', weightKg: next, reps: low, message: `Llegaste al máximo del rango (${high}+ reps) en todas las series. Sube a ${next} kg y vuelve a ${low} reps.` };
   }
 
   if (anyBelow) {

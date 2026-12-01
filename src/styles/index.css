@@ -383,7 +383,7 @@ p {
   box-shadow: 0 8px 24px -10px rgba(61, 123, 255, 0.8);
 }
 .btn.lime {
-  background: var(--lime);
+  background: #c6f432;
   color: #0b0e15;
   border-color: transparent;
 }

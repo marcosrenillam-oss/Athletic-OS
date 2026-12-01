@@ -105,11 +105,11 @@ export const ProgressScreen = () => {
           <div key={l} className="card tight">
             <div className="num" style={{ fontSize: 22 }}>{v}</div>
             <div className="tiny muted mt-4">{l}</div>
-            {d !== null && <div className="tiny bold mt-4" style={{ color: d >= 0 ? 'var(--green)' : 'var(--orange)' }}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</div>}
+            {d !== null && (offset < 0 || cur.sessions > 0) && <div className="tiny bold mt-4" style={{ color: d >= 0 ? 'var(--green)' : 'var(--orange)' }}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</div>}
           </div>
         ))}
       </div>
-      <p className="tiny muted mt-8">Comparado con {period === 'week' ? 'la semana' : period === 'month' ? 'el mes' : 'el año'} anterior.</p>
+      {(offset < 0 || cur.sessions > 0) && <p className="tiny muted mt-8">Comparado con {period === 'week' ? 'la semana' : period === 'month' ? 'el mes' : 'el año'} anterior.</p>}
 
       <div className="section">
         <SectionHead title="Evolución" />
