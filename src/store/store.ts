@@ -36,11 +36,12 @@ const idbStorage: StateStorage = {
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   homeWidgets: [
-    { id: 'today', visible: true },
     { id: 'level', visible: true },
+    { id: 'stats', visible: true },
+    { id: 'today', visible: true },
+    { id: 'streak', visible: true },
     { id: 'week', visible: true },
     { id: 'load', visible: true },
-    { id: 'streak', visible: true },
     { id: 'goals', visible: true },
     { id: 'records', visible: true },
     { id: 'sports', visible: true },
@@ -379,7 +380,11 @@ export const migrate = (data: Partial<PersistedState>): PersistedState => {
   const settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
   // Asegura que existan todos los widgets aunque vengan de una versión anterior
   const ids = new Set(settings.homeWidgets.map((w) => w.id));
-  settings.homeWidgets = [...settings.homeWidgets, ...DEFAULT_SETTINGS.homeWidgets.filter((w) => !ids.has(w.id))];
+  const widgets = [...settings.homeWidgets];
+  DEFAULT_SETTINGS.homeWidgets.forEach((w, i) => {
+    if (!ids.has(w.id)) widgets.splice(Math.min(i, widgets.length), 0, w);
+  });
+  settings.homeWidgets = widgets;
   settings.rankColors = { ...DEFAULT_RANK_COLORS, ...settings.rankColors };
   return {
     ...initial,

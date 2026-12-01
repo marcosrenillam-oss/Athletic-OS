@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BrainCircuit, CalendarDays, ChevronRight, HeartPulse, Layers, RotateCcw, Send } from 'lucide-react';
+import { BrainCircuit, CalendarDays, ChevronRight, Ellipsis, HeartPulse, House, Layers, RotateCcw, Send, Sparkles, Trophy, Zap } from 'lucide-react';
 import type { EquipmentId, GoalId, SportId } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { parseIntent, requestFromProfile, type ParsedIntent } from '@/engine/planner';
@@ -42,7 +42,7 @@ export const CoachScreen = () => {
     : [
         {
           from: 'coach' as const,
-          text: `Hola, ${profile.name}. Dime qué quieres conseguir y te propongo opciones adaptadas a tu nivel, tu material y tu tiempo.${easy ? ` Ojo: ${load.advice.charAt(0).toLowerCase()}${load.advice.slice(1)}` : ''}`,
+          text: `¿Qué quieres entrenar hoy, ${profile.name}? Te propongo opciones adaptadas a tu nivel, tu material y tu tiempo.${easy ? ` Ojo: ${load.advice.charAt(0).toLowerCase()}${load.advice.slice(1)}` : ''}`,
         },
       ];
 
@@ -72,11 +72,20 @@ export const CoachScreen = () => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [coach.messages.length]);
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  const QUICK = [
+    { icon: CalendarDays, c: 'var(--blue-2)', label: 'Plan semanal completo', q: 'Quiero una planificación semanal combinando mis deportes' },
+    { icon: House, c: 'var(--text)', label: 'Entrenamiento en casa', q: `Entrenar en casa ${profile.sessionMinutes <= 60 ? profile.sessionMinutes : 30} minutos` },
+    { icon: Trophy, c: 'var(--gold)', label: 'Mejorar mi físico', q: 'Quiero mejorar mi físico y ganar músculo' },
+    { icon: Zap, c: 'var(--gold)', label: 'Ganar velocidad', q: 'Quiero ganar velocidad' },
+    { icon: Sparkles, c: 'var(--violet)', label: 'Movilidad rápida', q: 'Sesión rápida de movilidad 15 minutos' },
+  ];
   return (
     <div className="screen">
-      <div className="topbar">
+      <div className="topbar" style={{ alignItems: 'flex-start' }}>
         <div className="title">
           <h1 className="h1">Smart Coach</h1>
+          <div className="small muted mt-4">Tu entrenador inteligente</div>
         </div>
         {coach.messages.length > 0 && (
           <button className="icon-btn" aria-label="Nueva conversación" onClick={() => coach.set({ messages: [], intent: null })}>
@@ -85,17 +94,14 @@ export const CoachScreen = () => {
         )}
       </div>
 
-      <div className="grid-3" style={{ marginBottom: 16 }}>
+      <div className="chips scroll" style={{ marginBottom: 18 }}>
         {[
-          { icon: CalendarDays, label: 'Calendario', to: '/coach/calendar', c: 'var(--blue)' },
-          { icon: Layers, label: 'Programas', to: '/coach/programs', c: 'var(--violet)' },
-          { icon: HeartPulse, label: 'Recuperación', to: '/coach/recovery', c: 'var(--green)' },
-        ].map(({ icon: Icon, label, to, c }) => (
-          <button key={to} className="card tap tight center" onClick={() => nav(to)}>
-            <div className="ico" style={{ ...cssVar({ c }), margin: '0 auto 6px' }}>
-              <Icon size={18} />
-            </div>
-            <div className="small bold">{label}</div>
+          { icon: CalendarDays, label: 'Calendario', to: '/coach/calendar' },
+          { icon: Layers, label: 'Programas', to: '/coach/programs' },
+          { icon: HeartPulse, label: 'Recuperación', to: '/coach/recovery' },
+        ].map(({ icon: Icon, label, to }) => (
+          <button key={to} className="chip" onClick={() => nav(to)}>
+            <Icon size={15} /> {label}
           </button>
         ))}
       </div>
@@ -107,7 +113,7 @@ export const CoachScreen = () => {
             {m.chips && m.chips.length > 0 && (
               <div className="row wrap mt-8" style={{ ['--gap' as string]: '6px' }}>
                 {m.chips.map((c) => (
-                  <span key={c} className="tag" style={cssVar({ c: 'var(--violet)' })}>
+                  <span key={c} className="tag" style={cssVar({ c: 'var(--accent)' })}>
                     {c}
                   </span>
                 ))}
@@ -120,13 +126,20 @@ export const CoachScreen = () => {
       </div>
 
       {!coach.intent && (
-        <div className="section">
-          <div className="eyebrow" style={{ marginBottom: 8 }}>
-            Prueba a pedir
-          </div>
-          <div className="chips">
-            {EXAMPLES.map((q) => (
-              <button key={q} className="chip" onClick={() => ask(q)}>
+        <div className="stack mt-16" style={{ ['--gap' as string]: '10px', paddingLeft: 46 }}>
+          {QUICK.map(({ icon: Icon, c, label, q }) => (
+            <button key={label} className="pill-row" onClick={() => ask(q)}>
+              <Icon size={20} color={c} />
+              <span className="grow">{label}</span>
+            </button>
+          ))}
+          <button className="pill-row" onClick={() => inputRef.current?.focus()}>
+            <Ellipsis size={20} className="muted" />
+            <span className="grow">Otro objetivo…</span>
+          </button>
+          <div className="chips mt-8">
+            {EXAMPLES.slice(0, 4).map((q) => (
+              <button key={q} className="chip sm" onClick={() => ask(q)}>
                 {q}
               </button>
             ))}
@@ -135,14 +148,14 @@ export const CoachScreen = () => {
       )}
 
       <form
-        className="row section"
+        className="search-pill section"
         onSubmit={(e) => {
           e.preventDefault();
           ask(text);
         }}
       >
-        <input className="input grow" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ej.: 30 min de pierna con mancuernas" aria-label="Pide algo al coach" />
-        <button className="btn primary" aria-label="Enviar" style={{ width: 48, padding: 0 }}>
+        <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe tu objetivo…" aria-label="Pide algo al coach" />
+        <button className="send-btn" aria-label="Enviar">
           <Send size={18} />
         </button>
       </form>
@@ -157,7 +170,7 @@ const Bubble = ({ from, children }: { from: 'coach' | 'user'; children: React.Re
   return (
     <div className="row" style={{ alignItems: 'flex-end', justifyContent: coach ? 'flex-start' : 'flex-end' }}>
       {coach && (
-        <div className="ico" style={cssVar({ c: 'var(--violet)' })}>
+        <div className="ico" style={{ borderRadius: '50%', background: 'color-mix(in srgb, var(--accent) 16%, var(--surface-1))', color: 'var(--accent)', border: '1.5px solid color-mix(in srgb, var(--accent) 55%, transparent)' }}>
           <BrainCircuit size={18} />
         </div>
       )}
@@ -166,11 +179,11 @@ const Bubble = ({ from, children }: { from: 'coach' | 'user'; children: React.Re
         style={{
           maxWidth: '82%',
           padding: '10px 13px',
-          borderRadius: 16,
-          borderBottomLeftRadius: coach ? 4 : 16,
-          borderBottomRightRadius: coach ? 16 : 4,
-          background: coach ? 'var(--surface-1)' : 'var(--blue)',
-          color: coach ? 'var(--text)' : '#fff',
+          borderRadius: 18,
+          borderBottomLeftRadius: coach ? 4 : 18,
+          borderBottomRightRadius: coach ? 18 : 4,
+          background: coach ? 'var(--surface-1)' : 'var(--primary-bg)',
+          color: coach ? 'var(--text)' : 'var(--primary-ink)',
           border: coach ? '1px solid var(--line)' : 0,
         }}
       >

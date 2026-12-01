@@ -141,6 +141,7 @@ export interface AvatarConfig {
   skin: string; // color hex
   accent: string; // color hex del marco
   hairColor?: string;
+  photo?: string; // data URL redimensionada (solo en el dispositivo)
 }
 
 export interface UserProfile {
@@ -167,6 +168,7 @@ export interface UserProfile {
 
 export type HomeWidgetId =
   | 'level'
+  | 'stats'
   | 'today'
   | 'week'
   | 'streak'

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronLeft } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft } from 'lucide-react';
 import type { UserProfile } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { loadDemo } from '@/store/demo';
 import { requestPersistentStorage } from '@/store/backup';
 import { uid } from '@/utils/id';
 import { Bar, Switch } from '@/ui/ui';
-import { Wordmark } from '@/components/Logo';
+import { BrandLockup } from '@/components/Logo';
+import { AthletesArt } from '@/components/Art';
 import { DEFAULT_AVATAR } from '@/components/Avatar';
 import { AvailabilityFields, AvatarEditor, BasicFields, GoalSportFields, LevelFields, LimitFields } from '../profile/fields';
 
@@ -56,27 +57,25 @@ export const Onboarding = () => {
 
   if (step === -1)
     return (
-      <div className="screen no-tabbar" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <Wordmark />
-        <div className="grow" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div className="eyebrow" style={{ color: 'var(--lime)' }}>
-            Tu sistema personal de rendimiento
+      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+        <AthletesArt height={Math.min(380, typeof window !== 'undefined' ? window.innerHeight * 0.44 : 360)} />
+        <div className="screen no-tabbar grow" style={{ display: 'flex', flexDirection: 'column', paddingTop: 0, marginTop: -40, position: 'relative' }}>
+          <BrandLockup />
+          <p className="center text-2 mt-8">Entrena. Progresa. Supera tus límites.</p>
+          <div className="stack mt-24" style={{ ['--gap' as string]: '10px', alignSelf: 'center' }}>
+            {['Entrenador inteligente', 'Todos tus deportes', 'Sin suscripciones', 'Funciona sin conexión'].map((t) => (
+              <div key={t} className="row">
+                <Check size={18} color="var(--accent)" strokeWidth={3} />
+                <span>{t}</span>
+              </div>
+            ))}
           </div>
-          <h1 className="display" style={{ fontSize: 56, textTransform: 'uppercase', marginTop: 10 }}>
-            Entrena.
-            <br />
-            Registra.
-            <br />
-            <span style={{ color: 'var(--blue-2)' }}>Progresa.</span>
-          </h1>
-          <p className="text-2 mt-16" style={{ maxWidth: 360 }}>
-            Gimnasio, casa, fútbol, running, natación y más, conectados en un solo lugar. Sin suscripciones y funcionando sin conexión.
-          </p>
+          <div className="grow" style={{ minHeight: 24 }} />
+          <button className="btn primary lg block" onClick={() => setStep(0)}>
+            Comenzar <ArrowRight size={18} />
+          </button>
+          <p className="tiny muted center mt-8">Tus datos se guardan solo en este dispositivo.</p>
         </div>
-        <button className="btn primary lg block" onClick={() => setStep(0)}>
-          Crear mi perfil <ArrowRight size={18} />
-        </button>
-        <p className="tiny muted center mt-8">Tus datos se guardan solo en este dispositivo.</p>
       </div>
     );
 

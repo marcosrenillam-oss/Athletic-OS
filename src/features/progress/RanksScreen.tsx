@@ -1,4 +1,4 @@
-import { Award, Calendar, CheckCircle2, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
+import { Award, Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
 import type { BadgeTier, UnlockedAchievement } from '@/engine/achievements';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
@@ -7,7 +7,14 @@ import { exerciseName } from '@/engine/exerciseLookup';
 import { workingSets } from '@/engine/metrics';
 import { sportById } from '@/data/catalog';
 import { SportBadge } from '@/components/SportIcon';
-import { Bar, Ring, SectionHead, TopBar } from '@/ui/ui';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Bar, SectionHead, TopBar } from '@/ui/ui';
+import { RankBadge } from '@/components/Art';
+import { BodyMap } from '@/components/BodyMap';
+import { computeMuscleStatus } from '@/engine/muscles';
+import { MUSCLE_RANK_NAMES, muscleById } from '@/data/catalog';
+import type { MuscleId, MuscleRankId } from '@/domain/types';
 import { formatDate } from '@/utils/date';
 import { fmtNumber } from '@/utils/format';
 import type { SportId } from '@/domain/types';
@@ -50,6 +57,13 @@ export const RanksScreen = () => {
   const unlocked = d.achievements.filter((a) => a.unlockedAt).sort((a, b) => b.unlockedAt!.localeCompare(a.unlockedAt!));
   const locked = d.achievements.filter((a) => !a.unlockedAt).sort((a, b) => b.progress - a.progress);
   const rankIdx = RANKS.indexOf(d.rank.rank);
+  const nav = useNavigate();
+  const colors = useStore((s) => s.settings.rankColors);
+  const sex = useStore((s) => s.profile?.avatar.body ?? 'female');
+  const ORDER: MuscleRankId[] = ['none', 'beginner', 'good', 'advanced', 'elite'];
+  const muscleTop = useMemo(() => Object.values(computeMuscleStatus(logs)).filter((m) => m.rank !== 'none').sort((a, b) => ORDER.indexOf(b.rank) - ORDER.indexOf(a.rank) || b.weeklyAvg - a.weeklyAvg).slice(0, 6) as { id: MuscleId; rank: MuscleRankId }[],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [logs]);
 
   // Niveles por deporte (misma curva sobre el XP de cada deporte)
   const sportLevels = Object.entries(d.xp.bySport).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)) as [SportId, number][];
@@ -65,18 +79,48 @@ export const RanksScreen = () => {
   return (
     <div className="screen">
       <TopBar back title="Rangos y logros" />
-      <div className="card hero center">
+      <div className="card center" style={{ background: 'var(--hero)', paddingTop: 8 }}>
         <div style={{ display: 'grid', placeItems: 'center' }}>
-          <Ring value={d.level.progress} size={140} stroke={9} color={d.rank.rank.color} track="rgba(255,255,255,.12)">
-            <div>
-              <div className="tiny" style={{ opacity: 0.7 }}>NIVEL</div>
-              <div className="num" style={{ fontSize: 52 }}>{d.level.level}</div>
-            </div>
-          </Ring>
+          <RankBadge rank={d.rank.rank.id} size={150} wings />
         </div>
-        <div className="display mt-16" style={{ fontSize: 34, textTransform: 'uppercase', color: d.rank.rank.color }}>{d.rank.rank.name}</div>
-        <div className="small muted kbd-num">{fmtNumber(d.level.into)} / {fmtNumber(d.level.needed)} XP para el nivel {d.level.level + 1} · {fmtNumber(d.xp.total)} XP total</div>
+        <div className="display" style={{ fontSize: 34 }}>{d.rank.rank.name}</div>
+        <div className="small text-2">Nivel {d.level.level}</div>
+        <div className="bar gold mt-16" style={{ height: 7, maxWidth: 260, margin: '16px auto 0' }}>
+          <span style={{ width: `${d.level.progress * 100}%` }} />
+        </div>
+        <div className="tiny muted kbd-num mt-8">{fmtNumber(d.level.into)} / {fmtNumber(d.level.needed)} XP · {fmtNumber(d.xp.total)} XP total</div>
       </div>
+
+      {muscleTop.length > 0 && (
+        <div className="section">
+          <SectionHead title="Tus rangos por músculo" action="Ver todos" to="/progress/body" />
+          <div className="row scroll-x" style={{ ['--gap' as string]: '10px', margin: '0 -16px', padding: '0 16px' }}>
+            {muscleTop.map((m) => {
+              const view = muscleById(m.id).view === 'back' ? 'back' : 'front';
+              return (
+                <button key={m.id} className="card tight center" style={{ minWidth: 96, padding: '10px 6px' }} onClick={() => nav('/progress/body')}>
+                  <div style={{ height: 84, display: 'grid', placeItems: 'center' }}>
+                    <BodyMap sex={sex} view={view} fills={{ [m.id]: colors[m.rank] }} height={84} focus={m.id} />
+                  </div>
+                  <div className="tiny bold mt-4 ellipsis">{muscleById(m.id).name}</div>
+                  <div className="tiny" style={{ color: colors[m.rank] }}>{MUSCLE_RANK_NAMES[m.rank]}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {unlocked[0] && (
+        <button className="card tap row section" onClick={() => document.getElementById('insignias')?.scrollIntoView({ behavior: 'smooth' })}>
+          <Trophy size={26} color="var(--gold)" />
+          <div className="grow">
+            <div className="small bold">¡Nuevo logro!</div>
+            <div className="h3">{unlocked[0].name}</div>
+          </div>
+          <ChevronRight size={18} className="muted" />
+        </button>
+      )}
 
       {d.rank.next && (
         <div className="section">
@@ -149,6 +193,7 @@ export const RanksScreen = () => {
       )}
 
       <div className="section">
+        <div id="insignias" />
         <SectionHead title={`Insignias · ${unlocked.length}/${d.achievements.length}`} />
         <div className="grid-3">
           {[...unlocked, ...locked].map((a) => (

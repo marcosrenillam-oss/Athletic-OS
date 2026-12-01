@@ -11,6 +11,7 @@ import { ProfileEdit } from '@/features/profile/ProfileEdit';
 import { SettingsScreen } from '@/features/profile/SettingsScreen';
 import { DataScreen } from '@/features/profile/DataScreen';
 import { GoalsScreen } from '@/features/profile/GoalsScreen';
+import { HelpScreen } from '@/features/profile/HelpScreen';
 import { TrainHub } from '@/features/train/TrainHub';
 import { SessionScreen } from '@/features/train/SessionScreen';
 import { SportLogScreen } from '@/features/train/SportLogScreen';
@@ -31,7 +32,7 @@ import { ProgressScreen } from '@/features/progress/ProgressScreen';
 import { RecordsScreen } from '@/features/progress/RecordsScreen';
 import { BodyScreen } from '@/features/progress/BodyScreen';
 import { RanksScreen } from '@/features/progress/RanksScreen';
-import { Logo } from '@/components/Logo';
+import { BrandLockup } from '@/components/Logo';
 
 const useHydrated = () => {
   const [h, setH] = useState(useStore.persist.hasHydrated());
@@ -102,6 +103,7 @@ const Routed = () => {
       <Route path="/profile/settings" element={<SettingsScreen />} />
       <Route path="/profile/data" element={<DataScreen />} />
       <Route path="/profile/goals" element={<GoalsScreen />} />
+      <Route path="/profile/help" element={<HelpScreen />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -114,7 +116,7 @@ export const App = () => {
   if (!hydrated)
     return (
       <div className="splash">
-        <Logo size={64} />
+        <BrandLockup />
       </div>
     );
   return (

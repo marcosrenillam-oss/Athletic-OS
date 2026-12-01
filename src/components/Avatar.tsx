@@ -34,6 +34,12 @@ export const Avatar = ({ config, size = 56, ring = true }: { config: AvatarConfi
   const id = `av${Math.round(size)}${config.accent.slice(1)}`;
   const female = config.body === 'female';
   const hair = config.hairColor ?? HAIR_COLORS[0];
+  if (config.photo)
+    return (
+      <span style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'inline-block', padding: ring ? 2 : 0, background: ring ? config.accent : 'transparent' }}>
+        <img src={config.photo} alt="Foto de perfil" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block', border: ring ? '2px solid var(--bg)' : 0 }} />
+      </span>
+    );
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Avatar" role="img" style={{ flexShrink: 0 }}>
       <defs>
@@ -59,3 +65,24 @@ export const Avatar = ({ config, size = 56, ring = true }: { config: AvatarConfi
     </svg>
   );
 };
+
+/** Redimensiona una imagen a un cuadrado JPEG para guardarla localmente. */
+export const fileToAvatar = (file: File, size = 320): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d')!;
+      const m = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('No se pudo leer la imagen'));
+    };
+    img.src = url;
+  });

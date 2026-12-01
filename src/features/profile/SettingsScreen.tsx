@@ -7,6 +7,7 @@ import { Field, Segmented, Stepper, Switch, TopBar } from '@/ui/ui';
 export const WIDGET_NAMES: Record<HomeWidgetId, string> = {
   today: 'Plan del día',
   level: 'Nivel, rango y XP',
+  stats: 'Entrenamientos y calorías',
   week: 'Actividad semanal',
   load: 'Recuperación y carga',
   streak: 'Racha',

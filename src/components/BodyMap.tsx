@@ -89,15 +89,22 @@ export interface BodyMapProps {
   onSelect?: (m: MuscleId) => void;
   height?: number;
   baseFill?: string;
+  /** Recorta la vista alrededor de un músculo (miniaturas). */
+  focus?: MuscleId;
 }
 
-export const BodyMap = ({ sex, view, fills = {}, opacity = {}, selected, onSelect, height = 320, baseFill = 'var(--surface-3)' }: BodyMapProps) => {
+const FOCUS_Y: Record<MuscleId, number> = {
+  chest: 92, delts_front: 88, delts_side: 88, delts_rear: 88, biceps: 120, triceps: 120, forearms: 178, abs: 146, obliques: 146,
+  traps: 88, lats: 132, upper_back: 100, lower_back: 150, glutes: 198, quads: 244, hamstrings: 250, adductors: 228, calves: 320,
+};
+
+export const BodyMap = ({ sex, view, fills = {}, opacity = {}, selected, onSelect, height = 320, baseFill = 'var(--surface-3)', focus }: BodyMapProps) => {
   const dims = DIMS[sex];
   const shapes = view === 'front' ? frontShapes(dims, sex === 'female') : backShapes(dims);
   const mirror = 'translate(200,0) scale(-1,1)';
   const render = (s: Shape, key: string) => {
     const interactive = !!onSelect;
-    return (
+    return [
       <path
         key={key}
         d={s.d}
@@ -113,15 +120,33 @@ export const BodyMap = ({ sex, view, fills = {}, opacity = {}, selected, onSelec
         onKeyDown={interactive ? (e) => (e.key === 'Enter' || e.key === ' ') && onSelect!(s.m) : undefined}
       >
         <title>{muscleById(s.m).name}</title>
-      </path>
-    );
+      </path>,
+      <path key={`${key}s`} d={s.d} fill={`url(#${shadeId})`} pointerEvents="none" />,
+    ];
   };
   const sil = silhouette(dims);
+  const shadeId = `bm-shade-${sex}-${view}`;
   return (
-    <svg className="body-map" viewBox="0 0 200 410" height={height} style={{ maxWidth: '100%' }} aria-label={view === 'front' ? 'Vista frontal' : 'Vista trasera'}>
+    <svg className="body-map" viewBox={focus ? `20 ${FOCUS_Y[focus] - 80} 160 160` : '0 0 200 410'} height={height} style={{ maxWidth: '100%' }} aria-label={view === 'front' ? 'Vista frontal' : 'Vista trasera'}>
+      <defs>
+        <radialGradient id={shadeId} cx="0.35" cy="0.25" r="0.85">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+        </radialGradient>
+        <linearGradient id={`${shadeId}-body`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.10" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.10" />
+        </linearGradient>
+      </defs>
       <g fill="var(--body-fill)" stroke="var(--body-line)" strokeWidth="0.8">
         <circle cx="100" cy="33" r={sex === 'female' ? 17.5 : 18.5} />
         <rect x="92" y="46" width="16" height="18" rx="5" />
+        <path d={sil} />
+        <path d={sil} transform={mirror} />
+      </g>
+      <g fill={`url(#${shadeId}-body)`} pointerEvents="none">
         <path d={sil} />
         <path d={sil} transform={mirror} />
       </g>

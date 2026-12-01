@@ -1,8 +1,9 @@
 import type { EquipmentId, ExperienceLevel, GoalId, MuscleId, SportId, TrainingPlace, UserProfile } from '@/domain/types';
 import { EQUIPMENT, GOALS, LEVELS, MUSCLES, PLACES, SPORTS, WEEKDAYS } from '@/data/catalog';
 import { ChipSelect, Field, Segmented, Stepper } from '@/ui/ui';
-import { Avatar, ACCENTS, HAIR_COLORS, SKIN_TONES } from '@/components/Avatar';
-import { Check } from 'lucide-react';
+import { useRef } from 'react';
+import { Avatar, ACCENTS, HAIR_COLORS, SKIN_TONES, fileToAvatar } from '@/components/Avatar';
+import { Camera, Check, X } from 'lucide-react';
 
 type P = UserProfile;
 type Set = (patch: Partial<P>) => void;
@@ -21,11 +22,24 @@ export const AvatarEditor = ({ p, set }: { p: P; set: Set }) => {
       </div>
     </Field>
   );
+  const file = useRef<HTMLInputElement>(null);
   return (
     <div className="stack">
       <div className="row" style={{ justifyContent: 'center' }}>
         <Avatar config={a} size={112} />
       </div>
+      <div className="row" style={{ justifyContent: 'center' }}>
+        <button className="btn sm" onClick={() => file.current?.click()}>
+          <Camera size={15} /> {a.photo ? 'Cambiar foto' : 'Usar una foto'}
+        </button>
+        {a.photo && (
+          <button className="btn sm" onClick={() => up({ photo: undefined })}>
+            <X size={15} /> Quitar foto
+          </button>
+        )}
+        <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) up({ photo: await fileToAvatar(f) }); e.target.value = ''; }} />
+      </div>
+      {a.photo && <p className="tiny muted center">La foto se guarda solo en este dispositivo. Sin foto se usa el avatar ilustrado.</p>}
       <Field label="Silueta">
         <Segmented value={a.body} onChange={(body) => up({ body })} options={[{ id: 'female', label: 'Femenina' }, { id: 'male', label: 'Masculina' }]} />
       </Field>
@@ -57,7 +71,7 @@ export const BasicFields = ({ p, set }: { p: P; set: Set }) => (
     <Field label="Sexo" hint="Se usa para la silueta anatómica y estimaciones. Puedes no indicarlo.">
       <Segmented
         value={p.sex}
-        onChange={(sex) => set({ sex, avatar: sex === 'unspecified' ? p.avatar : { ...p.avatar, body: sex } })}
+        onChange={(sex) => set({ sex, avatar: sex === 'unspecified' ? p.avatar : { ...p.avatar, body: sex, hair: sex === 'male' && (p.avatar.hair === 'long' || p.avatar.hair === 'bun') ? 'short' : sex === 'female' && (p.avatar.hair === 'short' || p.avatar.hair === 'buzz') ? 'long' : p.avatar.hair } })}
         options={[
           { id: 'female', label: 'Mujer' },
           { id: 'male', label: 'Hombre' },

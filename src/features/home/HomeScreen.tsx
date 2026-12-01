@@ -1,20 +1,21 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BrainCircuit, ChevronRight, Flame, FlaskConical, HeartPulse, Play, Plus, Settings2, Target, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, BrainCircuit, ChevronRight, Clock, Dumbbell, Flame, FlaskConical, HeartPulse, Medal, Play, Plus, Settings2, Target, Trophy } from 'lucide-react';
 import type { HomeWidgetId, PlannedSession } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
-import { Avatar } from '@/components/Avatar';
+import { RankBadge, SportArt } from '@/components/Art';
 import { SportBadge, SportGlyph } from '@/components/SportIcon';
 import { HBarList } from '@/components/Charts';
 import { sportById, WEEKDAYS } from '@/data/catalog';
-import { addDays, greeting, relativeDay, startOfWeek, today } from '@/utils/date';
+import { addDays, diffDays, relativeDay, startOfWeek, today } from '@/utils/date';
 import { fmtMinutes, fmtNumber } from '@/utils/format';
-import { periodBounds, streak, summarize } from '@/engine/stats';
+import { estimateKcal, periodBounds, streak, summarize, validLogs } from '@/engine/stats';
 import { loadStatus } from '@/engine/load';
 import { goalProgress, goalTitle } from '@/engine/goals';
 import { isValidLog } from '@/engine/validity';
-import { Bar, cssVar, Empty, Ring, SectionHead } from '@/ui/ui';
+import { Bar, cssVar, Empty, SectionHead, Sheet } from '@/ui/ui';
 import { fmtRecord } from '@/features/progress/recordFormat';
 import { useStartPlan } from '@/features/train/useStartPlan';
 
@@ -27,6 +28,7 @@ export const HomeScreen = () => {
   const blocks: Record<HomeWidgetId, () => ReactNode> = {
     today: () => <TodayWidget key="today" />,
     level: () => <LevelWidget key="level" />,
+    stats: () => <StatsWidget key="stats" />,
     week: () => <WeekWidget key="week" />,
     load: () => <LoadWidget key="load" />,
     streak: () => <StreakWidget key="streak" />,
@@ -36,20 +38,16 @@ export const HomeScreen = () => {
     coach: () => <CoachWidget key="coach" />,
   };
 
+  const [news, setNews] = useState(false);
   return (
     <div className="screen">
-      <header className="row" style={{ marginBottom: 18 }}>
-        <button onClick={() => nav('/profile')} aria-label="Perfil">
-          <Avatar config={p.avatar} size={46} />
-        </button>
+      <header className="row" style={{ marginBottom: 18, alignItems: 'flex-start' }}>
         <div className="grow">
-          <div className="small muted">{greeting()},</div>
-          <div className="display" style={{ fontSize: 26, textTransform: 'uppercase' }}>
-            {p.name}
-          </div>
+          <h1 className="h1">Hola, {p.name} 👋</h1>
+          <div className="small muted mt-4">¿Listo para darlo todo hoy?</div>
         </div>
-        <button className="icon-btn" aria-label="Personalizar inicio" onClick={() => nav('/profile/settings')}>
-          <Settings2 size={18} />
+        <button className="icon-btn plain" aria-label="Novedades" onClick={() => setNews(true)}>
+          <Bell size={21} />
         </button>
       </header>
       {s.demo && (
@@ -63,7 +61,40 @@ export const HomeScreen = () => {
       <div className="stack" style={{ ['--gap' as string]: '14px' }}>
         {widgets.map((w) => blocks[w.id]())}
       </div>
+      <button className="btn ghost block mt-16 small" onClick={() => nav('/profile/settings')}>
+        <Settings2 size={15} /> Personalizar inicio
+      </button>
+      <NewsSheet open={news} onClose={() => setNews(false)} />
     </div>
+  );
+};
+
+/** Novedades: logros e hitos recientes (últimos 14 días). */
+const NewsSheet = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+  const d = useDerived();
+  const nav = useNavigate();
+  const t = today();
+  const ach = d.achievements.filter((a) => a.unlockedAt && diffDays(t, a.unlockedAt) <= 14);
+  const prs = d.records.events.filter((e) => !e.baseline && !e.key.endsWith(':volume') && diffDays(t, e.date) <= 14).reverse();
+  return (
+    <Sheet open={open} onClose={onClose} title="Novedades">
+      {ach.length === 0 && prs.length === 0 && <p className="small muted">Nada nuevo en las últimas dos semanas. Tus logros y récords aparecerán aquí.</p>}
+      <div className="stack" style={{ ['--gap' as string]: '8px' }}>
+        {ach.map((a) => (
+          <button key={a.id} className="card tight row tap" onClick={() => { onClose(); nav('/progress/ranks'); }}>
+            <div className="ico" style={cssVar({ c: 'var(--gold)' })}><Medal size={18} /></div>
+            <div className="grow"><div className="small bold">¡Nuevo logro! {a.name}</div><div className="tiny muted">{a.description} · {relativeDay(a.unlockedAt!)}</div></div>
+          </button>
+        ))}
+        {prs.map((r) => (
+          <button key={r.key + r.date} className="card tight row tap" onClick={() => { onClose(); nav(`/train/history/${r.logId}`); }}>
+            <div className="ico" style={cssVar({ c: 'var(--gold)' })}><Trophy size={18} /></div>
+            <div className="grow"><div className="small bold ellipsis">{r.label}</div><div className="tiny muted">{relativeDay(r.date)}</div></div>
+            <span className="num" style={{ fontSize: 18 }}>{fmtRecord(r.value, r.unit)}</span>
+          </button>
+        ))}
+      </div>
+    </Sheet>
   );
 };
 
@@ -75,53 +106,41 @@ const TodayWidget = () => {
   const start = useStartPlan();
   const t = today();
   const todays = plans.filter((x) => x.date === t && x.status === 'planned');
-  const next = plans.filter((x) => x.date > t && x.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))[0];
-  const done = plans.filter((x) => x.date === t && x.status === 'done');
-  const main: PlannedSession | undefined = todays[0];
+  const next = plans.filter((x) => x.date >= t && x.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))[0];
+  const doneToday = plans.some((x) => x.date === t && x.status === 'done');
+  const main: PlannedSession | undefined = todays[0] ?? next;
 
   if (!main)
     return (
-      <div className="card hero">
-        <div className="eyebrow">Hoy</div>
-        <div className="h2 mt-8">{done.length ? 'Sesión de hoy completada' : 'Sin sesión planificada'}</div>
-        <p className="small muted mt-4">
-          {next ? `Próxima: ${next.title} · ${relativeDay(next.date)}` : 'Pide una sesión al coach o empieza un entrenamiento libre.'}
-        </p>
+      <div className="card">
+        <div className="eyebrow">Próxima sesión</div>
+        <div className="h3 mt-4">{doneToday ? 'Sesión de hoy completada' : 'Nada planificado'}</div>
+        <p className="small muted mt-4">Pide una propuesta al coach o empieza un entrenamiento libre.</p>
         <div className="row mt-16">
-          <button className="btn lime grow" onClick={() => nav('/train')}>
-            <Play size={17} /> Entrenar
-          </button>
-          <button className="btn grow" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'transparent' }} onClick={() => nav('/coach')}>
-            <BrainCircuit size={17} /> Coach
-          </button>
+          <button className="btn accent sm grow" onClick={() => nav('/train')}><Play size={15} /> Entrenar</button>
+          <button className="btn sm grow" style={{ borderRadius: 999 }} onClick={() => nav('/coach')}><BrainCircuit size={15} /> Coach</button>
         </div>
       </div>
     );
 
   return (
-    <div className="card hero">
-      <div className="row between">
-        <div className="eyebrow">Plan de hoy</div>
-        <span className="tag" style={cssVar({ c: '#fff' })}>
-          <SportGlyph sport={main.sport} size={12} /> {sportById(main.sport).name}
-        </span>
-      </div>
-      <div className="display mt-8" style={{ fontSize: 30, textTransform: 'uppercase' }}>
-        {main.title}
-      </div>
-      <p className="small muted mt-4">
-        {main.isMatch ? 'Partido' : `${main.minutes} min`}
-        {main.plan ? ` · ${main.plan.summary}` : ''}
-        {todays.length > 1 ? ` · +${todays.length - 1} más` : ''}
-      </p>
-      <div className="row mt-16">
-        <button className="btn lime grow" onClick={() => start(main)}>
-          <Play size={17} /> Empezar
+    <div className="card">
+      <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => nav('/coach/calendar')}>
+        <div className="grow">
+          <div className="small muted">Próxima sesión</div>
+          <div className="h3 mt-4" style={{ fontSize: 17 }}>{main.title}</div>
+          <div className="small muted mt-4">
+            {relativeDay(main.date)} · {sportById(main.sport).name} · {main.isMatch ? 'Partido' : `${main.minutes} min`}
+            {todays.length > 1 ? ` · +${todays.length - 1} más hoy` : ''}
+          </div>
+        </div>
+        <ChevronRight size={20} className="muted" />
+      </button>
+      {main.date === t && (
+        <button className="btn accent block mt-16" onClick={() => start(main)}>
+          <Play size={16} /> Empezar ahora
         </button>
-        <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'transparent' }} onClick={() => nav('/coach/calendar')}>
-          Calendario
-        </button>
-      </div>
+      )}
     </div>
   );
 };
@@ -130,30 +149,47 @@ const LevelWidget = () => {
   const d = useDerived();
   const nav = useNavigate();
   return (
-    <button className="card tap" onClick={() => nav('/progress/ranks')}>
-      <div className="row" style={{ ['--gap' as string]: '14px' }}>
-        <Ring value={d.level.progress} size={68} stroke={6} color={d.rank.rank.color}>
-          <div className="center">
-            <div className="num" style={{ fontSize: 24 }}>
-              {d.level.level}
-            </div>
-            <div className="tiny muted" style={{ fontSize: 9, marginTop: -2 }}>
-              NIVEL
-            </div>
-          </div>
-        </Ring>
+    <button className="card tap" style={{ background: 'var(--hero)', overflow: 'hidden' }} onClick={() => nav('/progress/ranks')}>
+      <div className="row" style={{ alignItems: 'center' }}>
         <div className="grow">
-          <div className="eyebrow">Rango</div>
-          <div className="display" style={{ fontSize: 24, textTransform: 'uppercase', color: d.rank.rank.color }}>
-            {d.rank.rank.name}
-          </div>
-          <div className="small muted kbd-num">
-            {fmtNumber(d.level.into)} / {fmtNumber(d.level.needed)} XP · {fmtNumber(d.xp.total)} XP total
-          </div>
+          <div className="small muted">Tu nivel actual</div>
+          <div className="display mt-4" style={{ fontSize: 38 }}>{d.rank.rank.name}</div>
         </div>
-        <ChevronRight size={18} className="muted" />
+        <RankBadge rank={d.rank.rank.id} size={78} />
+      </div>
+      <div className="bar gold mt-16" style={{ height: 7 }}>
+        <span style={{ width: `${d.level.progress * 100}%` }} />
+      </div>
+      <div className="row between mt-8">
+        <span>
+          <span className="num" style={{ fontSize: 26 }}>{d.level.level}</span>
+          <span className="small muted"> nivel · {fmtNumber(d.level.into)} / {fmtNumber(d.level.needed)} XP</span>
+        </span>
+        <span className="tiny muted kbd-num">{fmtNumber(d.xp.total)} XP</span>
       </div>
     </button>
+  );
+};
+
+const StatsWidget = () => {
+  const logs = useStore((s) => s.logs);
+  const weight = useStore((s) => s.profile?.weightKg);
+  const valid = validLogs(logs);
+  const kcal = weight ? valid.reduce((s, l) => s + estimateKcal(l, weight), 0) : 0;
+  const hours = valid.reduce((s, l) => s + l.durationMin, 0) / 60;
+  const tile = (icon: React.ReactNode, value: string, label: string) => (
+    <div className="card center" style={{ padding: '16px 10px' }}>
+      <div style={{ display: 'grid', placeItems: 'center' }}>{icon}</div>
+      <div className="num mt-8" style={{ fontSize: 30 }}>{value}</div>
+      <div className="tiny muted mt-4">{label}</div>
+    </div>
+  );
+  const compact = (n: number) => (n >= 10000 ? `${fmtNumber(n / 1000, 1)}k` : fmtNumber(n));
+  return (
+    <div className="grid-2">
+      {tile(<Dumbbell size={24} color="var(--blue-2)" />, fmtNumber(valid.length), 'Entrenamientos')}
+      {weight ? tile(<Flame size={24} color="var(--orange)" />, compact(kcal), 'Calorías (estim.)') : tile(<Clock size={24} color="var(--cyan)" />, fmtNumber(hours, 0), 'Horas entrenadas')}
+    </div>
   );
 };
 
@@ -239,37 +275,26 @@ const LoadWidget = () => {
 const StreakWidget = () => {
   const logs = useStore((s) => s.logs);
   const st = streak(logs);
+  const { from, to } = periodBounds('week');
+  const week = summarize(logs, from, to).sessions;
+  const active = st.days > 0 || week > 0;
   return (
-    <div className="grid-2">
-      <div className="card">
-        <div className="row" style={{ ['--gap' as string]: '6px' }}>
-          <Flame size={16} color="var(--orange)" />
-          <span className="eyebrow">Racha diaria</span>
+    <SportArt sport="gym" height={128}>
+      <div className="row" style={{ alignItems: 'flex-end' }}>
+        <div className="grow">
+          <div className="h3" style={{ color: '#fff' }}>{active ? 'Sigue así 📈' : 'Vuelve a la acción'}</div>
+          <div className="tiny" style={{ color: 'rgba(255,255,255,.7)' }}>{active ? 'Tu progreso no se detiene' : 'Una sesión hoy reactiva tu racha'}</div>
         </div>
-        <div className="num mt-8" style={{ fontSize: 34 }}>
-          {st.days}
-          <span className="small muted" style={{ fontFamily: 'Inter Variable', fontWeight: 500 }}>
-            {' '}
-            días
-          </span>
+        <div className="center" style={{ color: '#fff' }}>
+          <div className="row" style={{ ['--gap' as string]: '4px', justifyContent: 'center' }}><Flame size={15} color="var(--orange)" /><span className="num" style={{ fontSize: 24 }}>{st.days}</span></div>
+          <div className="tiny" style={{ color: 'rgba(255,255,255,.65)' }}>días</div>
         </div>
-        <div className="tiny muted">Mejor: {st.best}</div>
+        <div className="center" style={{ color: '#fff', marginLeft: 14 }}>
+          <div className="num" style={{ fontSize: 24 }}>{st.weeks}</div>
+          <div className="tiny" style={{ color: 'rgba(255,255,255,.65)' }}>semanas</div>
+        </div>
       </div>
-      <div className="card">
-        <div className="row" style={{ ['--gap' as string]: '6px' }}>
-          <Flame size={16} color="var(--gold)" />
-          <span className="eyebrow">Racha semanal</span>
-        </div>
-        <div className="num mt-8" style={{ fontSize: 34 }}>
-          {st.weeks}
-          <span className="small muted" style={{ fontFamily: 'Inter Variable', fontWeight: 500 }}>
-            {' '}
-            sem
-          </span>
-        </div>
-        <div className="tiny muted">Semanas con 2+ sesiones</div>
-      </div>
-    </div>
+    </SportArt>
   );
 };
 

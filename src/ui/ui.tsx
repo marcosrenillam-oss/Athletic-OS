@@ -206,19 +206,29 @@ export const Bar = ({ value, color, height }: { value: number; color?: string; h
   </div>
 );
 
-export const Ring = ({ value, size = 64, stroke = 7, color = 'var(--blue)', track = 'var(--surface-3)', children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode }) => {
+let ringId = 0;
+export const Ring = ({ value, size = 64, stroke = 7, color = 'var(--blue)', track = 'var(--surface-3)', gradient, children }: { value: number; size?: number; stroke?: number; color?: string; track?: string; gradient?: [string, string]; children?: ReactNode }) => {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  const [gid] = useState(() => `ring${ringId++}`);
   return (
     <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden>
+        {gradient && (
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={gradient[0]} />
+              <stop offset="1" stopColor={gradient[1]} />
+            </linearGradient>
+          </defs>
+        )}
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={color}
+          stroke={gradient ? `url(#${gid})` : color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}

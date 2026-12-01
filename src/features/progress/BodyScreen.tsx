@@ -23,7 +23,9 @@ export const BodyScreen = () => {
   const [mode, setMode] = useState<'rank' | 'week'>('rank');
   const [sel, setSel] = useState<MuscleId | null>(null);
   const [help, setHelp] = useState(false);
+  const [detail, setDetail] = useState(false);
   const status = useMemo(() => computeMuscleStatus(logs), [logs]);
+  const focus = sel ?? (Object.values(status).sort((a, b) => RANK_ORDER.indexOf(b.rank) - RANK_ORDER.indexOf(a.rank) || b.weeklyAvg - a.weeklyAvg)[0]?.id ?? 'chest');
   const bal = balance(status);
 
   const maxLast7 = Math.max(1, ...Object.values(status).map((s) => s.last7));
@@ -49,14 +51,14 @@ export const BodyScreen = () => {
 
   return (
     <div className="screen">
-      <TopBar back title="Mapa muscular" right={<button className="icon-btn" aria-label="Cómo se calcula" onClick={() => setHelp(true)}><Info size={18} /></button>} />
+      <TopBar back title="Anatomía" right={<button className="icon-btn" aria-label="Cómo se calcula" onClick={() => setHelp(true)}><Info size={18} /></button>} />
       <div className="row">
         <div className="grow"><Segmented value={mode} onChange={setMode} options={[{ id: 'rank', label: 'Nivel registrado' }, { id: 'week', label: 'Últimos 7 días' }]} /></div>
       </div>
       <div className="card mt-16" style={{ background: 'radial-gradient(70% 60% at 50% 35%, color-mix(in srgb, var(--blue) 10%, var(--surface-1)), var(--surface-1))' }}>
         <div className="row" style={{ justifyContent: 'center', ['--gap' as string]: '4px' }}>
-          <div className="center"><BodyMap sex={sex} view="front" fills={fills} opacity={opacity} selected={sel} onSelect={setSel} height={300} /><div className="tiny muted">Frontal</div></div>
-          <div className="center"><BodyMap sex={sex} view="back" fills={fills} opacity={opacity} selected={sel} onSelect={setSel} height={300} /><div className="tiny muted">Trasera</div></div>
+          <div className="center"><BodyMap sex={sex} view="front" fills={fills} opacity={opacity} selected={sel} onSelect={setSel} height={330} /><div className="tiny muted">Frontal</div></div>
+          <div className="center"><BodyMap sex={sex} view="back" fills={fills} opacity={opacity} selected={sel} onSelect={setSel} height={330} /><div className="tiny muted">Trasera</div></div>
         </div>
         <div className="row mt-8" style={{ justifyContent: 'center' }}>
           <Segmented value={sex} onChange={setSex} options={[{ id: 'female', label: 'Femenina' }, { id: 'male', label: 'Masculina' }]} />
@@ -69,7 +71,25 @@ export const BodyScreen = () => {
       ) : (
         <p className="tiny muted center mt-16">Más intenso = más series efectivas en los últimos 7 días (máx. {fmtNumber(maxLast7, 1)}).</p>
       )}
-      <p className="tiny muted center mt-8">Toca un músculo para ver su ficha.</p>
+      {(() => {
+        const f = status[focus];
+        const [lo, hi] = muscleById(focus).weeklySets;
+        return (
+          <button className="card tap row mt-16" onClick={() => { setSel(focus); setDetail(true); }}>
+            <div style={{ width: 64, height: 64, overflow: 'hidden', borderRadius: 12, background: 'var(--surface-2)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <BodyMap sex={sex} view={muscleById(focus).view === 'back' ? 'back' : 'front'} fills={{ [focus]: colors[f.rank] }} height={64} focus={focus} />
+            </div>
+            <div className="grow">
+              <div className="h3" style={{ fontSize: 18 }}>{muscleById(focus).name}</div>
+              <div className="small muted">Nivel: {MUSCLE_RANK_NAMES[f.rank]} · {fmtNumber(f.weeklyAvg, 1)} series/sem</div>
+              <div className="bar mt-8"><span style={{ width: `${Math.min(1, f.weeklyAvg / hi) * 100}%`, background: colors[f.rank] }} /></div>
+              <div className="tiny muted mt-4">Rango recomendado {lo}–{hi} series/semana</div>
+            </div>
+            <ChevronRight size={18} className="muted" />
+          </button>
+        );
+      })()}
+      <p className="tiny muted center mt-8">Toca un músculo en el mapa para cambiar la ficha.</p>
 
       <div className="section">
         <SectionHead title="Equilibrio (series/semana, 4 semanas)" />
@@ -95,7 +115,7 @@ export const BodyScreen = () => {
         <SectionHead title="Todos los músculos" />
         <div className="list">
           {Object.values(status).sort((a, b) => RANK_ORDER.indexOf(b.rank) - RANK_ORDER.indexOf(a.rank) || b.weeklyAvg - a.weeklyAvg).map((m) => (
-            <button key={m.id} className="list-row" onClick={() => setSel(m.id)}>
+            <button key={m.id} className="list-row" onClick={() => { setSel(m.id); setDetail(true); }}>
               <span className="dot" style={{ background: colors[m.rank], width: 12, height: 12 }} />
               <div className="grow"><div className="small bold">{muscleById(m.id).name}</div><div className="tiny muted">{MUSCLE_RANK_NAMES[m.rank]} · {fmtNumber(m.weeklyAvg, 1)} series/sem</div></div>
               <ChevronRight size={16} className="chev" />
@@ -104,7 +124,7 @@ export const BodyScreen = () => {
         </div>
       </div>
 
-      <Sheet open={!!sel} onClose={() => setSel(null)} title={def?.name}>
+      <Sheet open={detail && !!sel} onClose={() => setDetail(false)} title={def?.name}>
         {s && def && (
           <div className="stack">
             <div className="row">
