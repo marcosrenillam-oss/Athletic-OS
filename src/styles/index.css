@@ -4,6 +4,15 @@
 @import '@fontsource/barlow-semi-condensed/700.css';
 @import '@fontsource/barlow-semi-condensed/800-italic.css';
 
+/* ───────────── Zonas seguras y medidas de la barra ───────────── */
+:root {
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --tabbar-h: 56px; /* altura útil de la barra (como la nativa de iOS: 49 pt + margen) */
+}
+
 /* ───────────── Tokens ───────────── */
 :root,
 :root[data-theme='dark'] {
@@ -40,6 +49,7 @@
   --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.035) inset;
   --hero: radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(160deg, #1b1e25 0%, #0f1115 100%);
   --tabbar: rgba(8, 9, 12, 0.86);
+  --tabbar-solid: #08090c;
   --body-fill: #262a33;
   --body-line: #363c49;
 }
@@ -77,6 +87,7 @@
   --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.05);
   --hero: radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(160deg, #1d212a 0%, #0f1115 100%);
   --tabbar: rgba(255, 255, 255, 0.9);
+  --tabbar-solid: #ffffff;
   --body-fill: #d9dde5;
   --body-line: #c3c9d4;
 }
@@ -99,10 +110,26 @@ body {
   overscroll-behavior-y: none;
 }
 
+html {
+  background: var(--bg);
+  min-height: 100%;
+}
 body {
+  min-height: 100vh;
   min-height: 100dvh;
-  background: radial-gradient(90% 50% at 50% -10%, rgba(255, 255, 255, 0.05), transparent 70%), var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
+}
+.app {
+  isolation: isolate;
+}
+.app::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 420px;
+  background: radial-gradient(90% 100% at 50% -20%, rgba(255, 255, 255, 0.05), transparent 70%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 button,
@@ -212,11 +239,11 @@ p {
   position: relative;
 }
 .screen {
-  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 104px);
+  padding: calc(var(--sa-t) + 14px) 16px calc(var(--sa-b) + var(--tabbar-h) + 28px);
   animation: screen-in 0.22s ease-out;
 }
 .screen.no-tabbar {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 110px);
+  padding-bottom: calc(var(--sa-b) + 96px);
 }
 @keyframes screen-in {
   from {
@@ -722,7 +749,7 @@ a.list-row:active {
   width: 100%;
   max-width: 560px;
   z-index: 40;
-  padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  padding: 6px 10px max(6px, var(--sa-b));
   background: var(--tabbar);
   backdrop-filter: saturate(180%) blur(18px);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
@@ -730,12 +757,23 @@ a.list-row:active {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
 }
+/* Prolonga el fondo por debajo del borde: si iOS o Safari dejan un hueco, no se ve una franja */
+.tabbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 120px;
+  background: var(--tabbar-solid);
+}
 .tab {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 6px 0 2px;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 600;
@@ -746,8 +784,8 @@ a.list-row:active {
   color: var(--accent);
 }
 .tab .pill {
-  width: 52px;
-  height: 30px;
+  width: 48px;
+  height: 26px;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -765,7 +803,7 @@ a.list-row:active {
   transform: translateX(-50%);
   width: calc(100% - 20px);
   max-width: 540px;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  bottom: calc(max(6px, var(--sa-b)) + var(--tabbar-h) + 10px);
   z-index: 39;
   background: #a6ee4a;
   color: #0a0d06;
@@ -816,11 +854,11 @@ a.list-row:active {
 }
 .sheet-body {
   overflow-y: auto;
-  padding: 4px 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  padding: 4px 16px calc(var(--sa-b) + 20px);
   -webkit-overflow-scrolling: touch;
 }
 .sheet-foot {
-  padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  padding: 10px 16px calc(var(--sa-b) + 14px);
   border-top: 1px solid var(--line);
   display: flex;
   gap: 10px;
@@ -846,7 +884,7 @@ a.list-row:active {
   width: 100%;
   max-width: 560px;
   z-index: 45;
-  padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  padding: 12px 16px calc(var(--sa-b) + 12px);
   background: linear-gradient(180deg, transparent, var(--bg) 35%);
   display: flex;
   gap: 10px;
@@ -856,7 +894,7 @@ a.list-row:active {
 .toast {
   position: fixed;
   left: 50%;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  top: calc(var(--sa-t) + 12px);
   transform: translateX(-50%);
   z-index: 80;
   background: var(--surface-3);
@@ -1192,12 +1230,12 @@ select {
   user-select: text;
 }
 .screen {
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(16px, var(--sa-l));
+  padding-right: max(16px, var(--sa-r));
 }
 .tabbar {
-  padding-left: max(10px, env(safe-area-inset-left, 0px));
-  padding-right: max(10px, env(safe-area-inset-right, 0px));
+  padding-left: max(10px, var(--sa-l));
+  padding-right: max(10px, var(--sa-r));
 }
 /* En la app instalada con tema claro, la barra de estado de iOS es translúcida con texto blanco:
    pintamos una franja oscura bajo ella para que la hora y la batería se lean. */
@@ -1208,7 +1246,7 @@ select {
     left: 0;
     right: 0;
     top: 0;
-    height: env(safe-area-inset-top, 0px);
+    height: var(--sa-t);
     background: #0b0d12;
     z-index: 100;
   }

@@ -18,3 +18,13 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// iOS a veces deja un hueco al cerrar el teclado en la app instalada: recolocamos la vista
+document.addEventListener('focusout', (e) => {
+  const t = e.target as HTMLElement | null;
+  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) {
+    setTimeout(() => {
+      window.scrollTo({ top: window.scrollY });
+    }, 60);
+  }
+});

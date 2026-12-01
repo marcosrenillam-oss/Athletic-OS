@@ -49,7 +49,7 @@ export const RestBar = ({ endAt, total, onChange, onDone }: { endAt: number; tot
   }, [left, onDone]);
   const pct = total ? left / total : 0;
   return (
-    <div className="active-banner" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)', background: 'var(--surface-3)', color: 'var(--text)', border: '1px solid var(--line-strong)', overflow: 'hidden' }} role="timer" aria-live="polite">
+    <div className="active-banner" style={{ bottom: 'calc(max(6px, var(--sa-b)) + var(--tabbar-h) + 12px)', background: 'var(--surface-3)', color: 'var(--text)', border: '1px solid var(--line-strong)', overflow: 'hidden' }} role="timer" aria-live="polite">
       <div style={{ position: 'absolute', left: 0, bottom: 0, height: 3, width: `${pct * 100}%`, background: 'var(--blue)', transition: 'width .25s linear' }} />
       <div className="grow">
         <div className="tiny muted">{left === 0 ? '¡A por la siguiente serie!' : 'Descanso'}</div>
