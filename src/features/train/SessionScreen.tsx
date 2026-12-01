@@ -226,7 +226,7 @@ const ExerciseCard = ({
             ) : (
               <NumInput label="Repeticiones" decimal={false} value={s.reps} onChange={(v) => st.updateSet(entry.id, s.id, { reps: v === undefined ? undefined : Math.round(v) })} />
             )}
-            <select className="set-input" aria-label="RPE" style={{ fontSize: 14, appearance: 'none', padding: 0 }} value={s.rpe ?? ''} onChange={(ev) => st.updateSet(entry.id, s.id, { rpe: num(ev.target.value) })}>
+            <select className="set-input" aria-label="RPE" style={{ fontSize: 16, appearance: 'none', padding: 0, textAlignLast: 'center' }} value={s.rpe ?? ''} onChange={(ev) => st.updateSet(entry.id, s.id, { rpe: num(ev.target.value) })}>
               <option value="">–</option>
               {RPES.map((r) => (
                 <option key={r} value={r}>

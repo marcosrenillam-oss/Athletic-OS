@@ -163,12 +163,12 @@ export const TrainHub = () => {
       {sport !== 'other' && sport !== 'recovery' && (
         <div className="section">
           <SectionHead title="Por tiempo" />
-          <div className="grid-3" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+          <div className="grid-3" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
             {[15, 30, 45, 60].map((m) => (
               <button
                 key={m}
                 className="chip"
-                style={{ justifyContent: 'center' }}
+                style={{ justifyContent: 'center', padding: 0, minWidth: 0 }}
                 onClick={() => {
                   const goal: GoalId = sport === 'mobility' ? 'mobility' : STRENGTH.has(sport) ? (m <= 20 ? 'conditioning' : profile.goals[0]) : sport === 'football' ? 'speed' : 'endurance';
                   const o = generateOptions(reqFor({ goal, minutes: m, focus: sport === 'mobility' ? 'mobility' : 'full', seed: m }))[0];

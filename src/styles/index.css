@@ -1164,3 +1164,75 @@ a.list-row:active {
 .art .art-content {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.7) 100%), linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 70%);
 }
+
+/* ───────────── App instalada (pantalla completa, sin zoom) ───────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation; /* sin zoom por doble toque */
+  overflow-x: hidden;
+}
+body {
+  overflow-x: hidden;
+  -webkit-touch-callout: none;
+}
+button,
+a,
+.chip,
+.tab {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+select {
+  font-size: max(16px, 1em); /* evita el zoom automático de iOS al enfocar */
+  -webkit-user-select: text;
+  user-select: text;
+}
+.screen {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.tabbar {
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+/* En la app instalada con tema claro, la barra de estado de iOS es translúcida con texto blanco:
+   pintamos una franja oscura bajo ella para que la hora y la batería se lean. */
+@media (display-mode: standalone) {
+  :root[data-theme='light'] body::before {
+    content: '';
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: #0b0d12;
+    z-index: 100;
+  }
+}
+@media (max-width: 350px) {
+  html,
+  body {
+    font-size: 14px;
+  }
+  .h1 {
+    font-size: 26px;
+  }
+  .grid-3 {
+    gap: 6px;
+  }
+}
+/* Las columnas se estrechan en pantallas pequeñas en lugar de desbordar */
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid-2 > *,
+.grid-3 > * {
+  min-width: 0;
+}
