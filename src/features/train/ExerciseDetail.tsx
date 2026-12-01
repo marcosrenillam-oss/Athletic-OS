@@ -12,7 +12,7 @@ import { BodyMap, exerciseFills } from '@/components/BodyMap';
 import { LineChart } from '@/components/Charts';
 import { cssVar, SectionHead, toast, TopBar } from '@/ui/ui';
 import { formatDate } from '@/utils/date';
-import { fmtDuration } from '@/utils/format';
+import { fmtDuration, fmtW, weightUnit } from '@/utils/format';
 import { fmtRecord } from '@/features/progress/recordFormat';
 import { useStartTemplate } from './useStartPlan';
 
@@ -109,8 +109,8 @@ export const ExerciseDetail = () => {
         <div className="section">
           <SectionHead title="Tu progresión" />
           <div className="card">
-            <div className="tiny muted">{ex.metric === 'weight_reps' ? '1RM estimado (kg) por sesión' : ex.metric === 'time' ? 'Mejor tiempo (s)' : 'Máximo de repeticiones'}</div>
-            <LineChart data={series} format={(v) => (ex.metric === 'time' ? fmtDuration(v) : String(v))} />
+            <div className="tiny muted">{ex.metric === 'weight_reps' ? `1RM estimado (${weightUnit()}) por sesión` : ex.metric === 'time' ? 'Mejor tiempo (s)' : 'Máximo de repeticiones'}</div>
+            <LineChart data={series} format={(v) => (ex.metric === 'time' ? fmtDuration(v) : ex.metric === 'weight_reps' ? fmtW(v) : String(v))} />
             <p className="small mt-8" style={{ color: 'var(--blue-2)' }}>{sug.message}</p>
           </div>
           {exRecords.length > 0 && (
@@ -131,7 +131,7 @@ export const ExerciseDetail = () => {
                 <div className="grow">
                   <div className="small bold">{formatDate(log.date, { weekday: true })}</div>
                   <div className="tiny muted">
-                    {workingSets(entry).map((s) => (s.durationSec ? `${s.durationSec}s` : `${s.weightKg ? `${s.weightKg}×` : ''}${s.reps}`)).join(' · ')}
+                    {workingSets(entry).map((s) => (s.durationSec ? `${s.durationSec}s` : `${s.weightKg ? `${fmtW(s.weightKg)} × ` : ''}${s.reps}`)).join(' · ')}
                   </div>
                 </div>
                 <ChevronRight size={16} className="chev" />

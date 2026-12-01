@@ -1,6 +1,7 @@
 import type { ExerciseEntry, WorkoutLog } from '@/domain/types';
 import { getExercise } from './exerciseLookup';
 import { workingSets } from './metrics';
+import { fmtW } from '@/utils/format';
 
 export const parseRange = (reps: string): [number, number] | null => {
   const m = reps.match(/(\d+)\s*(?:-|–)\s*(\d+)/);
@@ -71,7 +72,7 @@ export const suggestNext = (logs: WorkoutLog[], exerciseId: string, targetReps =
   if (allTop && (avgRpe === undefined || avgRpe <= 8.5)) {
     const inc = Math.min(step, Math.max(1, roundTo(topWeight * 0.05, 0.5)));
     const next = roundTo(topWeight + Math.max(inc, step === 2 ? 2 : 2.5), step === 2 ? 1 : 2.5);
-    return { kind: 'increase', weightKg: next, reps: low, message: `Llegaste al máximo del rango (${high}+ reps) en todas las series. Sube a ${next} kg y vuelve a ${low} reps.` };
+    return { kind: 'increase', weightKg: next, reps: low, message: `Llegaste al máximo del rango (${high}+ reps) en todas las series. Sube a ${fmtW(next)} y vuelve a ${low} reps.` };
   }
 
   if (anyBelow) {
@@ -80,11 +81,11 @@ export const suggestNext = (logs: WorkoutLog[], exerciseId: string, targetReps =
     const prevBelow = prev.length && prevTop === topWeight && prev.some((s) => (s.reps ?? 0) < low);
     if (prevBelow) {
       const d = roundTo(topWeight * 0.9, 2.5);
-      return { kind: 'deload', weightKg: d, reps: high, message: `Dos sesiones sin llegar a ${low} reps. Baja a ${d} kg y reconstruye.` };
+      return { kind: 'deload', weightKg: d, reps: high, message: `Dos sesiones sin llegar a ${low} reps. Baja a ${fmtW(d)} y reconstruye.` };
     }
-    return { kind: 'repeat', weightKg: topWeight, reps: low, message: `Mantén ${topWeight} kg y busca llegar a ${low} reps en todas las series.` };
+    return { kind: 'repeat', weightKg: topWeight, reps: low, message: `Mantén ${fmtW(topWeight)} y busca llegar a ${low} reps en todas las series.` };
   }
 
   const minReps = Math.min(...repsAtTop);
-  return { kind: 'add_reps', weightKg: topWeight, reps: Math.min(high, minReps + 1), message: `Mantén ${topWeight} kg y suma una repetición (${Math.min(high, minReps + 1)}).` };
+  return { kind: 'add_reps', weightKg: topWeight, reps: Math.min(high, minReps + 1), message: `Mantén ${fmtW(topWeight)} y suma una repetición (${Math.min(high, minReps + 1)}).` };
 };

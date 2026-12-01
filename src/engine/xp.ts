@@ -99,7 +99,7 @@ export const levelFromXp = (xp: number) => {
 // ───────── Rangos ─────────
 
 export interface RankDef {
-  id: 'rookie' | 'intermediate' | 'advanced' | 'elite' | 'top';
+  id: 'rookie' | 'intermediate' | 'advanced' | 'expert' | 'elite' | 'top' | 'legend';
   name: string;
   minLevel: number;
   minActiveWeeks: number;
@@ -108,11 +108,13 @@ export interface RankDef {
 }
 
 export const RANKS: RankDef[] = [
-  { id: 'rookie', name: 'Principiante', minLevel: 1, minActiveWeeks: 0, minPRs: 0, color: 'var(--blue)' },
+  { id: 'rookie', name: 'Principiante', minLevel: 1, minActiveWeeks: 0, minPRs: 0, color: 'var(--blue-2)' },
   { id: 'intermediate', name: 'Intermedio', minLevel: 10, minActiveWeeks: 4, minPRs: 0, color: 'var(--cyan)' },
   { id: 'advanced', name: 'Avanzado', minLevel: 25, minActiveWeeks: 12, minPRs: 5, color: 'var(--violet)' },
-  { id: 'elite', name: 'Élite', minLevel: 45, minActiveWeeks: 26, minPRs: 15, color: 'var(--orange)' },
-  { id: 'top', name: 'Top', minLevel: 70, minActiveWeeks: 52, minPRs: 30, color: 'var(--gold)' },
+  { id: 'expert', name: 'Experto', minLevel: 35, minActiveWeeks: 20, minPRs: 10, color: '#e07a3f' },
+  { id: 'elite', name: 'Élite', minLevel: 50, minActiveWeeks: 30, minPRs: 20, color: 'var(--gold)' },
+  { id: 'top', name: 'Top', minLevel: 70, minActiveWeeks: 52, minPRs: 30, color: '#d9e2ec' },
+  { id: 'legend', name: 'Leyenda', minLevel: 100, minActiveWeeks: 104, minPRs: 60, color: '#ff5a4e' },
 ];
 
 /** Semana activa: al menos 2 sesiones válidas. */

@@ -7,6 +7,7 @@ import { GOAL_KINDS, goalProgress, goalTitle } from '@/engine/goals';
 import { Bar, ChipSelect, confirmAction, Empty, Field, Sheet, Stepper, TopBar } from '@/ui/ui';
 import { exerciseName } from '@/engine/exerciseLookup';
 import { formatDate } from '@/utils/date';
+import { fromUserWeight, toUserWeight, weightUnit } from '@/utils/format';
 
 export const GoalsScreen = () => {
   const goals = useStore((s) => s.goals);
@@ -93,8 +94,12 @@ const GoalSheet = ({ goal, onClose }: { goal: Partial<Goal> | null; onClose: () 
             </select>
           </Field>
         )}
-        <Field label={`Meta (${GOAL_KINDS.find((k) => k.id === g.kind)?.unit || 'valor'})`}>
-          <Stepper value={g.target} onChange={(target) => setG({ ...g, target })} step={g.kind === 'weekly_minutes' ? 15 : g.kind === 'exercise_weight' ? 2.5 : 1} decimals={1} min={0} />
+        <Field label={`Meta (${g.kind === 'exercise_weight' ? weightUnit() : GOAL_KINDS.find((k) => k.id === g.kind)?.unit || 'valor'})`}>
+          {g.kind === 'exercise_weight' ? (
+            <Stepper value={g.target === undefined ? undefined : toUserWeight(g.target)} onChange={(v) => setG({ ...g, target: fromUserWeight(v) })} step={2.5} decimals={1} min={0} />
+          ) : (
+            <Stepper value={g.target} onChange={(target) => setG({ ...g, target })} step={g.kind === 'weekly_minutes' ? 15 : 1} decimals={1} min={0} />
+          )}
         </Field>
         {g.kind === 'custom' && (
           <Field label="Progreso actual"><Stepper value={g.manualProgress ?? 0} onChange={(manualProgress) => setG({ ...g, manualProgress })} min={0} decimals={1} /></Field>

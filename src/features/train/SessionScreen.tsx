@@ -22,8 +22,8 @@ import { suggestNext } from '@/engine/progression';
 import { checkValidity } from '@/engine/validity';
 import { computeRecords, prsForLog } from '@/engine/records';
 import { ExercisePicker, musclesOf } from '@/components/ExercisePicker';
-import { confirmAction, cssVar, Field, Sheet, Stepper, toast } from '@/ui/ui';
-import { fmtVolume } from '@/utils/format';
+import { confirmAction, cssVar, Field, NumInput, Sheet, Stepper, toast } from '@/ui/ui';
+import { fmtVolume, fromUserWeight, toUserWeight, weightUnit } from '@/utils/format';
 import { RestBar } from './restTimer';
 import { useElapsed } from './useElapsed';
 import { sportById } from '@/data/catalog';
@@ -198,7 +198,7 @@ const ExerciseCard = ({
       )}
       <div className={`set-grid set-head mt-16 ${weighted ? '' : 'no-weight'}`}>
         <span className="center">Serie</span>
-        {weighted && <span className="center">kg</span>}
+        {weighted && <span className="center">{weightUnit()}</span>}
         <span className="center">{timed ? 'seg' : 'reps'}</span>
         <span className="center">RPE</span>
         <span />
@@ -219,12 +219,12 @@ const ExerciseCard = ({
               {SET_LABEL[s.type] || n}
             </button>
             {weighted && (
-              <input className="set-input" inputMode="decimal" aria-label="Peso en kg" placeholder="0" value={s.weightKg ?? ''} onChange={(ev) => st.updateSet(entry.id, s.id, { weightKg: num(ev.target.value) })} />
+              <NumInput label={`Peso en ${weightUnit()}`} value={s.weightKg === undefined ? undefined : toUserWeight(s.weightKg)} onChange={(v) => st.updateSet(entry.id, s.id, { weightKg: v === undefined ? undefined : fromUserWeight(v) })} />
             )}
             {timed ? (
-              <input className="set-input" inputMode="numeric" aria-label="Segundos" placeholder="0" value={s.durationSec ?? ''} onChange={(ev) => st.updateSet(entry.id, s.id, { durationSec: num(ev.target.value) })} />
+              <NumInput label="Segundos" decimal={false} value={s.durationSec} onChange={(v) => st.updateSet(entry.id, s.id, { durationSec: v })} />
             ) : (
-              <input className="set-input" inputMode="numeric" aria-label="Repeticiones" placeholder="0" value={s.reps ?? ''} onChange={(ev) => st.updateSet(entry.id, s.id, { reps: num(ev.target.value) })} />
+              <NumInput label="Repeticiones" decimal={false} value={s.reps} onChange={(v) => st.updateSet(entry.id, s.id, { reps: v === undefined ? undefined : Math.round(v) })} />
             )}
             <select className="set-input" aria-label="RPE" style={{ fontSize: 14, appearance: 'none', padding: 0 }} value={s.rpe ?? ''} onChange={(ev) => st.updateSet(entry.id, s.id, { rpe: num(ev.target.value) })}>
               <option value="">–</option>

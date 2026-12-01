@@ -403,5 +403,6 @@ export interface PersistedState {
   plans: PlannedSession[];
   recovery: RecoveryLog[];
   goals: Goal[];
+  challenges: { id: string; joinedAt: ISODate }[];
   demo: boolean; // true si se cargaron datos de demostración
 }

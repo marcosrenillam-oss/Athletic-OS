@@ -1,4 +1,5 @@
 import type { Exercise } from '@/domain/types';
+import { EXTRA_EXERCISES } from './exercises2';
 
 /**
  * Catálogo base de ejercicios. Cada ejercicio está definido a mano, sin duplicados.
@@ -19,7 +20,7 @@ const MOB = { sets: 2, reps: '30-45 s', restSec: 15 };
 const PLYO = { sets: 4, reps: '5-6', restSec: 90 };
 const SPRINT = { sets: 6, reps: '1', restSec: 90 };
 
-export const EXERCISES: Exercise[] = [
+const BASE: Exercise[] = [
   // ─────────── Pecho / empuje horizontal ───────────
   e({
     id: 'bench_press', name: 'Press de banca con barra', pattern: 'push_horizontal', metric: 'weight_reps',
@@ -951,5 +952,7 @@ export const EXERCISES: Exercise[] = [
     rec: MOB, mistakes: ['Forzar la rodilla.'],
   }),
 ];
+
+export const EXERCISES: Exercise[] = [...BASE, ...EXTRA_EXERCISES];
 
 export const EXERCISE_MAP: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((x) => [x.id, x]));

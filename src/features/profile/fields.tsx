@@ -2,6 +2,7 @@ import type { EquipmentId, ExperienceLevel, GoalId, MuscleId, SportId, TrainingP
 import { EQUIPMENT, GOALS, LEVELS, MUSCLES, PLACES, SPORTS, WEEKDAYS } from '@/data/catalog';
 import { ChipSelect, Field, Segmented, Stepper } from '@/ui/ui';
 import { useRef } from 'react';
+import { fromUserWeight, toUserWeight, weightUnit } from '@/utils/format';
 import { Avatar, ACCENTS, HAIR_COLORS, SKIN_TONES, fileToAvatar } from '@/components/Avatar';
 import { Camera, Check, X } from 'lucide-react';
 
@@ -87,8 +88,8 @@ export const BasicFields = ({ p, set }: { p: P; set: Set }) => (
         <input className="input" inputMode="numeric" value={p.heightCm ?? ''} onChange={(e) => set({ heightCm: e.target.value ? Number(e.target.value.replace(/\D/g, '').slice(0, 3)) : undefined })} placeholder="170" />
       </Field>
     </div>
-    <Field label="Peso (kg)" hint="Opcional. Permite estimar calorías y cargas relativas.">
-      <Stepper value={p.weightKg} onChange={(weightKg) => set({ weightKg })} step={0.5} decimals={1} min={30} max={250} unit="kg" />
+    <Field label={`Peso (${weightUnit()})`} hint="Opcional. Permite estimar calorías y cargas relativas.">
+      <Stepper value={p.weightKg === undefined ? undefined : toUserWeight(p.weightKg)} onChange={(v) => set({ weightKg: fromUserWeight(v) })} step={0.5} decimals={1} min={weightUnit() === 'lb' ? 66 : 30} max={weightUnit() === 'lb' ? 550 : 250} unit={weightUnit()} />
     </Field>
   </div>
 );

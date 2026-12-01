@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Award, ChevronLeft, ChevronRight, Clock, Dumbbell, Flame, History, PersonStanding, Route, Trophy } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight, Clock, Dumbbell, Flag, Flame, History, PersonStanding, Route, Trophy } from 'lucide-react';
 import type { MuscleId, WorkoutLog } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
@@ -13,7 +13,7 @@ import { SportBadge } from '@/components/SportIcon';
 import { muscleById, sportById } from '@/data/catalog';
 import { Chip, Empty, Ring, SectionHead, Segmented, TopBar } from '@/ui/ui';
 import { daysInMonth, formatDate, monthName } from '@/utils/date';
-import { fmtMinutes, fmtNumber, fmtPace, fmtVolume } from '@/utils/format';
+import { fmtMinutes, fmtNumber, fmtPace, fmtVolume, fmtW, weightUnit } from '@/utils/format';
 import { fmtRecord } from './recordFormat';
 
 type Metric = 'sessions' | 'minutes' | 'volume' | 'distance' | 'sets';
@@ -83,7 +83,7 @@ export const ProgressScreen = () => {
       .map((l) => {
         const sets = l.gym!.exercises.filter((e) => e.exerciseId === selEx).flatMap(workingSets);
         const best = Math.max(...sets.map((s) => e1rm(s.weightKg ?? 0, s.reps ?? 0)));
-        return { label: `${Number(l.date.slice(8))}/${Number(l.date.slice(5, 7))}`, value: Math.round(best * 10) / 10, detail: `${formatDate(l.date, { year: true })} · carga máx. ${Math.max(...sets.map((s) => s.weightKg ?? 0))} kg` };
+        return { label: `${Number(l.date.slice(8))}/${Number(l.date.slice(5, 7))}`, value: Math.round(best * 10) / 10, detail: `${formatDate(l.date, { year: true })} · carga máx. ${fmtW(Math.max(...sets.map((s) => s.weightKg ?? 0)))}` };
       });
   }, [logs, selEx]);
   const strengthDelta = strength.length > 1 && strength[0].value ? Math.round(((strength[strength.length - 1].value - strength[0].value) / strength[0].value) * 100) : null;
@@ -156,7 +156,7 @@ export const ProgressScreen = () => {
             {strengthDelta !== null && <span className="tag" style={{ background: 'var(--seg-on)', color: 'var(--seg-on-ink)' }}>{strengthDelta >= 0 ? '+' : ''}{strengthDelta}%</span>}
           </div>
           <div className="tiny muted mt-4">1RM estimado · {getExercise(selEx)?.name}</div>
-          <LineChart data={strength} color="var(--cyan)" format={(v) => `${v} kg`} />
+          <LineChart data={strength} color="var(--cyan)" format={(v) => fmtW(v)} />
         </button>
       )}
 
@@ -222,8 +222,8 @@ export const ProgressScreen = () => {
                 {trained.slice(0, 10).map((id) => <Chip key={id} small on={selEx === id} onClick={() => setExId(id)}>{exerciseName(id)}</Chip>)}
               </div>
               <button className="card tap" onClick={() => nav(`/train/exercise/${selEx}`)}>
-                <div className="tiny muted">1RM estimado (kg)</div>
-                <LineChart data={strength} color="var(--cyan)" format={(v) => `${v} kg`} />
+                <div className="tiny muted">1RM estimado ({weightUnit()})</div>
+                <LineChart data={strength} color="var(--cyan)" format={(v) => fmtW(v)} />
               </button>
             </div>
           )}
@@ -285,6 +285,7 @@ export const ProgressScreen = () => {
           { icon: PersonStanding, label: 'Anatomía', to: '/progress/body', c: 'var(--blue-2)' },
           { icon: Award, label: 'Rangos y logros', to: '/progress/ranks', c: 'var(--gold)' },
           { icon: Trophy, label: 'Récords', to: '/progress/records', c: 'var(--gold)' },
+          { icon: Flag, label: 'Retos', to: '/progress/challenges', c: 'var(--accent)' },
           { icon: History, label: 'Historial', to: '/train/history', c: 'var(--cyan)' },
         ].map(({ icon: Icon, label: l, to, c }) => (
           <button key={to} className="card tap tight row" onClick={() => nav(to)}>

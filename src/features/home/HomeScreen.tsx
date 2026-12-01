@@ -17,6 +17,9 @@ import { goalProgress, goalTitle } from '@/engine/goals';
 import { isValidLog } from '@/engine/validity';
 import { Bar, cssVar, Empty, SectionHead, Sheet } from '@/ui/ui';
 import { fmtRecord } from '@/features/progress/recordFormat';
+import { challengeById } from '@/data/challenges';
+import { challengeProgress } from '@/engine/challenges';
+import { fmtChallenge } from '@/features/progress/ChallengesScreen';
 import { useStartPlan } from '@/features/train/useStartPlan';
 
 export const HomeScreen = () => {
@@ -279,7 +282,7 @@ const StreakWidget = () => {
   const week = summarize(logs, from, to).sessions;
   const active = st.days > 0 || week > 0;
   return (
-    <SportArt sport="gym" height={128}>
+    <SportArt sport="gym" photo="streak" height={128}>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div className="grow">
           <div className="h3" style={{ color: '#fff' }}>{active ? 'Sigue así 📈' : 'Vuelve a la acción'}</div>
@@ -304,9 +307,24 @@ const GoalsWidget = () => {
   const { records } = useDerived();
   const nav = useNavigate();
   const active = goals.filter((g) => !g.archived).slice(0, 3);
+  const challenges = useStore((s) => s.challenges)
+    .map((c) => ({ c, def: challengeById(c.id) }))
+    .filter((x) => x.def)
+    .map((x) => ({ ...x, pr: challengeProgress(x.def!, x.c.joinedAt, logs) }))
+    .filter((x) => x.pr.status === 'active')
+    .slice(0, 2);
   return (
     <div className="card">
-      <SectionHead title="Objetivos" action={active.length ? 'Ver todos' : undefined} to="/profile/goals" />
+      <SectionHead title="Objetivos y retos" action={active.length ? 'Ver todos' : 'Retos'} to={active.length ? '/profile/goals' : '/progress/challenges'} />
+      {challenges.map(({ c, def, pr }) => (
+        <button key={c.id + c.joinedAt} style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => nav('/progress/challenges')}>
+          <div className="row between small">
+            <span className="bold ellipsis">Reto: {def!.name}</span>
+            <span className="muted kbd-num">{fmtChallenge(def!, pr.current)} / {fmtChallenge(def!, pr.target)} · {pr.daysLeft} d</span>
+          </div>
+          <div className="mt-4"><Bar value={pr.ratio} color="var(--accent)" /></div>
+        </button>
+      ))}
       {active.length === 0 ? (
         <button className="row small" style={{ color: 'var(--blue-2)', fontWeight: 600 }} onClick={() => nav('/profile/goals')}>
           <Target size={15} /> Crear un objetivo medible

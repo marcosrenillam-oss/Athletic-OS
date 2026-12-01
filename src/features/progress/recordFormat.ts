@@ -1,10 +1,10 @@
 import type { RecordUnit } from '@/engine/records';
-import { fmtDuration, fmtNumber, fmtPace } from '@/utils/format';
+import { fmtDuration, fmtNumber, fmtPace, fmtW } from '@/utils/format';
 
 export const fmtRecord = (v: number, unit: RecordUnit): string => {
   switch (unit) {
     case 'kg':
-      return `${fmtNumber(v, 1)} kg`;
+      return fmtW(v);
     case 'reps':
       return `${v} reps`;
     case 's':

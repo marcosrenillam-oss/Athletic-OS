@@ -136,9 +136,9 @@ export const TrainHub = () => {
         <div className="section">
           <SectionHead title={STRENGTH.has(sport) ? 'Rutinas destacadas' : 'Sesiones destacadas'} action={STRENGTH.has(sport) ? 'Ver todas' : undefined} to="/train/routines" />
           <div className="stack" style={{ ['--gap' as string]: '10px' }}>
-            {myRoutines.slice(0, 3).map((r) => (
+            {myRoutines.slice(0, 3).map((r, i) => (
               <button key={r.id} className="card tight tap row" onClick={() => nav(`/train/routines/${r.id}`)}>
-                <SportThumb sport={r.sport} />
+                <SportThumb sport={r.sport} variant={i} />
                 <div className="grow">
                   <div className="bold">{r.name}</div>
                   <div className="tiny muted">{estimateMinutes(r.exercises) + 8} min · Tu rutina</div>
@@ -146,9 +146,9 @@ export const TrainHub = () => {
                 <ChevronRight size={18} className="muted" />
               </button>
             ))}
-            {featured.map((f) => (
+            {featured.map((f, i) => (
               <button key={f.name} className="card tight tap row" onClick={() => setPreview(f.plan)}>
-                <SportThumb sport={sport} />
+                <SportThumb sport={sport} variant={i + myRoutines.slice(0, 3).length} />
                 <div className="grow">
                   <div className="bold">{f.name}</div>
                   <div className="tiny muted">{f.plan.minutes} min · Nivel: {levelName}</div>

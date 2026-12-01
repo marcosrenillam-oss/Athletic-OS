@@ -8,7 +8,7 @@ import { requestPersistentStorage } from '@/store/backup';
 import { uid } from '@/utils/id';
 import { Bar, Switch } from '@/ui/ui';
 import { BrandLockup } from '@/components/Logo';
-import { AthletesArt } from '@/components/Art';
+import { HeroPhoto } from '@/components/Art';
 import { DEFAULT_AVATAR } from '@/components/Avatar';
 import { AvailabilityFields, AvatarEditor, BasicFields, GoalSportFields, LevelFields, LimitFields } from '../profile/fields';
 
@@ -58,7 +58,7 @@ export const Onboarding = () => {
   if (step === -1)
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-        <AthletesArt height={Math.min(380, typeof window !== 'undefined' ? window.innerHeight * 0.44 : 360)} />
+        <HeroPhoto id="welcome" height={Math.min(420, typeof window !== 'undefined' ? window.innerHeight * 0.5 : 380)} />
         <div className="screen no-tabbar grow" style={{ display: 'flex', flexDirection: 'column', paddingTop: 0, marginTop: -40, position: 'relative' }}>
           <BrandLockup />
           <p className="center text-2 mt-8">Entrena. Progresa. Supera tus límites.</p>

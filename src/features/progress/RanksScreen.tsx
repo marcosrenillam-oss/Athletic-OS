@@ -1,4 +1,4 @@
-import { Award, Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
+import { Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
 import type { BadgeTier, UnlockedAchievement } from '@/engine/achievements';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
@@ -142,12 +142,13 @@ export const RanksScreen = () => {
 
       <div className="section">
         <SectionHead title="Escala de rangos" />
-        <div className="row" style={{ ['--gap' as string]: '6px' }}>
+        <div className="row scroll-x" style={{ ['--gap' as string]: '8px', margin: '0 -16px', padding: '0 16px' }}>
           {RANKS.map((r, i) => (
-            <div key={r.id} className="grow center card tight" style={{ padding: '10px 4px', opacity: i <= rankIdx ? 1 : 0.45, borderColor: i === rankIdx ? r.color : undefined }}>
-              <Award size={18} color={r.color} style={{ margin: '0 auto' }} />
-              <div className="tiny bold mt-4">{r.name}</div>
-              <div className="tiny muted">Nv {r.minLevel}</div>
+            <div key={r.id} className="center card tight" style={{ minWidth: 104, padding: '10px 6px', opacity: i <= rankIdx ? 1 : 0.5, borderColor: i === rankIdx ? r.color : undefined }}>
+              <div style={{ display: 'grid', placeItems: 'center' }}><RankBadge rank={r.id} size={46} /></div>
+              <div className="tiny bold mt-4" style={{ color: i <= rankIdx ? r.color : undefined }}>{r.name}</div>
+              <div className="tiny muted">Nivel {r.minLevel}</div>
+              <div className="tiny muted" style={{ whiteSpace: 'nowrap' }}>{r.minActiveWeeks} sem · {r.minPRs} PR</div>
             </div>
           ))}
         </div>

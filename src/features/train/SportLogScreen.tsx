@@ -20,6 +20,7 @@ import { computeRecords, prsForLog } from '@/engine/records';
 import { exerciseName } from '@/engine/exerciseLookup';
 import { ChipSelect, cssVar, Field, Segmented, Stepper, toast, TopBar } from '@/ui/ui';
 import { SportBadge } from '@/components/SportIcon';
+import { SportArt } from '@/components/Art';
 import { fmtPace, fmtNumber } from '@/utils/format';
 import { today } from '@/utils/date';
 
@@ -115,6 +116,12 @@ export const SportLogScreen = () => {
   return (
     <div className="screen no-tabbar">
       <TopBar back title={editing ? 'Editar actividad' : `Registrar ${def.name.toLowerCase()}`} right={<SportBadge sport={sport as SportId} />} />
+      <div style={{ marginBottom: 16 }}>
+        <SportArt sport={sport as SportId} height={130}>
+          <div className="display" style={{ fontSize: 24, color: '#fff' }}>{def.name}</div>
+          <div className="tiny" style={{ color: 'rgba(255,255,255,.78)' }}>{def.description}</div>
+        </SportArt>
+      </div>
 
       {guide && (guide.blocks?.length || guide.exercises.length > 0) && (
         <div className="card accent" style={{ ...cssVar({ c: def.color }), marginBottom: 16 }}>

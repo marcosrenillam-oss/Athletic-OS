@@ -7,7 +7,7 @@ const FAQ: [string, string][] = [
   ['¿Dónde se guardan mis datos?', 'Solo en este dispositivo. No hay cuentas ni servidores. Exporta una copia en Perfil → Datos y privacidad para no perder nada si cambias de móvil.'],
   ['¿Cómo funciona el Smart Coach?', 'Usa un motor de reglas y un catálogo locales: filtra ejercicios por tu nivel, material, objetivos y zonas a evitar, ajusta series al tiempo disponible y tiene en cuenta tu carga reciente. No usa IA generativa.'],
   ['¿Cómo se gana XP?', 'Solo con entrenamientos válidos (por ejemplo, al menos 3 series efectivas o 1 km corriendo). Cuentan los minutos, la intensidad, el trabajo real y los récords. Hay un tope diario.'],
-  ['¿Qué significan los rangos?', 'Combinan nivel, semanas constantes (2+ sesiones) y récords personales. No se pueden conseguir registrando sesiones vacías.'],
+  ['¿Qué significan los rangos?', 'Hay siete: Principiante, Intermedio, Avanzado, Experto, Élite, Top y Leyenda. Combinan nivel, semanas constantes (2+ sesiones) y récords personales. No se pueden conseguir registrando sesiones vacías.'],
   ['¿El mapa muscular evalúa mi físico?', 'No. Muestra el trabajo registrado de cada músculo (series por semana) frente a un rango orientativo. No es un escáner ni una valoración física.'],
   ['¿Sirve como consejo médico?', 'No. Las recomendaciones son orientativas. Si tienes dolor o una lesión, consulta con un profesional sanitario.'],
 ];

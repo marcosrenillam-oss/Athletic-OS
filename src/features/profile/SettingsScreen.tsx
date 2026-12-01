@@ -83,6 +83,10 @@ export const SettingsScreen = () => {
           </div>
         </div>
 
+        <Field label="Unidad de peso" hint="Tus registros se guardan igual; solo cambia cómo se muestran e introducen.">
+          <Segmented value={settings.weightUnit} onChange={(weightUnit) => update({ weightUnit })} options={[{ id: 'kg', label: 'Kilogramos (kg)' }, { id: 'lb', label: 'Libras (lb)' }]} />
+        </Field>
+
         <Field label="Descanso por defecto entre series">
           <Stepper value={settings.defaultRestSec} onChange={(defaultRestSec) => update({ defaultRestSec })} step={15} min={15} max={600} unit="s" />
         </Field>

@@ -32,6 +32,7 @@ import { ProgressScreen } from '@/features/progress/ProgressScreen';
 import { RecordsScreen } from '@/features/progress/RecordsScreen';
 import { BodyScreen } from '@/features/progress/BodyScreen';
 import { RanksScreen } from '@/features/progress/RanksScreen';
+import { ChallengesScreen } from '@/features/progress/ChallengesScreen';
 import { BrandLockup } from '@/components/Logo';
 
 const useHydrated = () => {
@@ -39,7 +40,12 @@ const useHydrated = () => {
   useEffect(() => {
     const unsub = useStore.persist.onFinishHydration(() => setH(true));
     setH(useStore.persist.hasHydrated());
-    return unsub;
+    // Si la lectura del almacenamiento fallara, no bloquear la app en la pantalla de carga
+    const t = setTimeout(() => setH(true), 3000);
+    return () => {
+      unsub();
+      clearTimeout(t);
+    };
   }, []);
   return h;
 };
@@ -98,6 +104,7 @@ const Routed = () => {
       <Route path="/progress/records" element={<RecordsScreen />} />
       <Route path="/progress/body" element={<BodyScreen />} />
       <Route path="/progress/ranks" element={<RanksScreen />} />
+      <Route path="/progress/challenges" element={<ChallengesScreen />} />
       <Route path="/profile" element={<ProfileScreen />} />
       <Route path="/profile/edit" element={<ProfileEdit />} />
       <Route path="/profile/settings" element={<SettingsScreen />} />

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Award, CalendarDays, ChevronRight, CircleHelp, Database, History, Pencil, Settings, SlidersHorizontal, Target } from 'lucide-react';
+import { Award, CalendarDays, Flag, ChevronRight, CircleHelp, Database, History, Pencil, Settings, SlidersHorizontal, Target } from 'lucide-react';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
 import { Avatar } from '@/components/Avatar';
@@ -7,7 +7,7 @@ import { SportBadge } from '@/components/SportIcon';
 import { EQUIPMENT, GOALS, LEVELS, PLACES, sportById, WEEKDAYS } from '@/data/catalog';
 import { TopBar } from '@/ui/ui';
 import { validLogs } from '@/engine/stats';
-import { fmtNumber } from '@/utils/format';
+import { fmtNumber, fmtW } from '@/utils/format';
 
 export const ProfileScreen = () => {
   const p = useStore((s) => s.profile)!;
@@ -23,6 +23,7 @@ export const ProfileScreen = () => {
     { icon: SlidersHorizontal, label: 'Preferencias', to: '/profile/edit' },
     { icon: Settings, label: 'Configuración', to: '/profile/settings' },
     { icon: Award, label: 'Rangos y logros', to: '/progress/ranks' },
+    { icon: Flag, label: 'Mis retos', to: '/progress/challenges' },
     { icon: History, label: 'Historial', to: '/train/history' },
     { icon: Database, label: 'Datos y privacidad', to: '/profile/data' },
     { icon: CircleHelp, label: 'Ayuda y soporte', to: '/profile/help' },
@@ -71,7 +72,7 @@ export const ProfileScreen = () => {
           <div className="grid-2" style={{ rowGap: 14 }}>
             <Info label="Edad" value={age ? `${age} años` : '—'} />
             <Info label="Altura" value={p.heightCm ? `${p.heightCm} cm` : '—'} />
-            <Info label="Peso" value={p.weightKg ? `${p.weightKg} kg` : '—'} />
+            <Info label="Peso" value={p.weightKg ? fmtW(p.weightKg) : '—'} />
             <Info label="Nivel" value={LEVELS.find((l) => l.id === p.level)!.name} />
             <Info label="Objetivo principal" value={GOALS.find((g) => g.id === p.goals[0])?.name ?? '—'} />
             <Info label="Lugar" value={PLACES.find((x) => x.id === p.place)!.name} />

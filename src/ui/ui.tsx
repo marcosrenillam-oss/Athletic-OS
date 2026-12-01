@@ -259,3 +259,37 @@ export const Field = ({ label, children, hint }: { label: string; children: Reac
     {hint && <span className="tiny muted">{hint}</span>}
   </div>
 );
+
+/**
+ * Campo numérico que respeta lo que se escribe (permite "22," o "22.5")
+ * y solo comunica valores válidos.
+ */
+export const NumInput = ({ value, onChange, className = 'set-input', label, decimal = true, placeholder = '0' }: { value: number | undefined; onChange: (v: number | undefined) => void; className?: string; label: string; decimal?: boolean; placeholder?: string }) => {
+  const fmt = (v: number | undefined) => (v === undefined ? '' : String(v).replace('.', ','));
+  const [txt, setTxt] = useState(fmt(value));
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    if (!focused) setTxt(fmt(value));
+  }, [value, focused]);
+  return (
+    <input
+      className={className}
+      inputMode={decimal ? 'decimal' : 'numeric'}
+      aria-label={label}
+      placeholder={placeholder}
+      value={txt}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false);
+        setTxt(fmt(value));
+      }}
+      onChange={(e) => {
+        const t = e.target.value.replace(/[^\d.,]/g, '');
+        setTxt(t);
+        if (t === '') return onChange(undefined);
+        const n = parseFloat(t.replace(',', '.'));
+        if (!isNaN(n)) onChange(n);
+      }}
+    />
+  );
+};

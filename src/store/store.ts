@@ -24,13 +24,72 @@ import { exerciseHistory, parseRange, suggestNext } from '@/engine/progression';
 import { workingSets } from '@/engine/metrics';
 import { uid } from '@/utils/id';
 import { toISODate } from '@/utils/date';
+import { setWeightUnit } from '@/utils/format';
 
 export const SCHEMA_VERSION = 1;
 
+/**
+ * Almacenamiento: IndexedDB; si el navegador lo bloquea (modo privado, visores
+ * embebidos), cae a localStorage y, en último caso, a memoria.
+ */
+const memory = new Map<string, string>();
+const ls = {
+  get: (k: string) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return memory.get(k) ?? null;
+    }
+  },
+  set: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      memory.set(k, v);
+    }
+  },
+  del: (k: string) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      memory.delete(k);
+    }
+  },
+};
+let idbOk = true;
 const idbStorage: StateStorage = {
-  getItem: async (k) => (await get<string>(k)) ?? null,
-  setItem: async (k, v) => set(k, v),
-  removeItem: async (k) => del(k),
+  getItem: async (k) => {
+    if (idbOk) {
+      try {
+        return (await get<string>(k)) ?? ls.get(k);
+      } catch {
+        idbOk = false;
+      }
+    }
+    return ls.get(k);
+  },
+  setItem: async (k, v) => {
+    if (idbOk) {
+      try {
+        await set(k, v);
+        return;
+      } catch {
+        idbOk = false;
+      }
+    }
+    ls.set(k, v);
+  },
+  removeItem: async (k) => {
+    if (idbOk) {
+      try {
+        await del(k);
+        return;
+      } catch {
+        idbOk = false;
+      }
+    }
+    ls.del(k);
+  },
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -66,6 +125,7 @@ const initial: PersistedState = {
   plans: [],
   recovery: [],
   goals: [],
+  challenges: [],
   demo: false,
 };
 
@@ -118,6 +178,8 @@ interface Actions {
   upsertRecovery: (r: RecoveryLog) => void;
   saveGoal: (g: Omit<Goal, 'id' | 'createdAt'> & { id?: string }) => void;
   deleteGoal: (id: string) => void;
+  joinChallenge: (id: string) => void;
+  leaveChallenge: (id: string, joinedAt: string) => void;
 
   // Datos
   importData: (data: PersistedState) => void;
@@ -337,6 +399,8 @@ export const useStore = create<Store>()(
         });
       },
       deleteGoal: (id) => setState((s) => ({ goals: s.goals.filter((g) => g.id !== id) })),
+      joinChallenge: (id) => setState((s) => ({ challenges: [...s.challenges, { id, joinedAt: toISODate(new Date()) }] })),
+      leaveChallenge: (id, joinedAt) => setState((s) => ({ challenges: s.challenges.filter((c) => !(c.id === id && c.joinedAt === joinedAt)) })),
 
       importData: (data) => {
         const merged = migrate(data);
@@ -365,6 +429,7 @@ export const useStore = create<Store>()(
         plans: s.plans,
         recovery: s.recovery,
         goals: s.goals,
+        challenges: s.challenges,
         demo: s.demo,
       }),
       migrate: (persisted) => migrate(persisted as PersistedState),
@@ -398,8 +463,13 @@ export const migrate = (data: Partial<PersistedState>): PersistedState => {
     plans: data.plans ?? [],
     recovery: data.recovery ?? [],
     goals: data.goals ?? [],
+    challenges: data.challenges ?? [],
   };
 };
 
 /** Convierte un plan del coach en plantilla para iniciar la sesión. */
 export const planToTemplate = (plan: SessionPlan): TemplateExercise[] => plan.exercises;
+
+// La unidad de peso sigue a los ajustes del usuario
+setWeightUnit(useStore.getState().settings.weightUnit);
+useStore.subscribe((s) => setWeightUnit(s.settings.weightUnit));

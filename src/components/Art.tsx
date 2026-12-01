@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SportId } from '@/domain/types';
 import type { RankDef } from '@/engine/xp';
 import { BodyMap } from './BodyMap';
@@ -18,8 +18,10 @@ const RANK_METAL: Record<RankDef['id'], [string, string, string]> = {
   rookie: ['#cfe0ff', '#5b86d6', '#253d6e'],
   intermediate: ['#d9fbff', '#38bccf', '#145561'],
   advanced: ['#ecdcff', '#9a63e8', '#43206e'],
+  expert: ['#ffd2b3', '#d0743a', '#5e2a0e'],
   elite: ['#fff1b8', '#e9b53a', '#7a4f06'],
   top: ['#ffffff', '#c7d0dc', '#5d6675'],
+  legend: ['#ffb199', '#c0262d', '#1a0608'],
 };
 
 export const RankBadge = ({ rank, size = 88, wings = false }: { rank: RankDef['id']; size?: number; wings?: boolean }) => {
@@ -27,7 +29,7 @@ export const RankBadge = ({ rank, size = 88, wings = false }: { rank: RankDef['i
   const g = nid('rb');
   const w = wings ? 1.6 : 1;
   return (
-    <svg width={size * w} height={size} viewBox={wings ? '-48 0 256 160' : '0 0 160 160'} aria-hidden>
+    <svg width={size * w} height={size} viewBox={wings ? '-48 -12 256 172' : '0 -12 160 172'} aria-hidden>
       <defs>
         <linearGradient id={`${g}m`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={hi} />
@@ -59,6 +61,13 @@ export const RankBadge = ({ rank, size = 88, wings = false }: { rank: RankDef['i
             ))}
           </g>
         ))}
+      {rank === 'legend' && (
+        <g fill="#f5c84b">
+          <path d="M58 14 L64 -2 L70 12 Z" />
+          <path d="M74 8 L80 -10 L86 8 Z" />
+          <path d="M90 12 L96 -2 L102 14 Z" />
+        </g>
+      )}
       <path d="M80 8 L138 30 V78 C138 112 112 136 80 152 C48 136 22 112 22 78 V30 Z" fill={`url(#${g}m)`} />
       <path d="M80 22 L126 39 V78 C126 105 106 125 80 138 C54 125 34 105 34 78 V39 Z" fill={`url(#${g}i)`} />
       <path d="M80 22 L126 39 V78 C126 105 106 125 80 138 C54 125 34 105 34 78 V39 Z" fill="none" stroke={mid} strokeOpacity="0.6" strokeWidth="1.5" />
@@ -236,14 +245,71 @@ const ART: Record<SportId, (h: number) => ReactNode> = {
   ),
 };
 
-export const SportArt = ({ sport, height = 180, children, className = '' }: { sport: SportId; height?: number; children?: ReactNode; className?: string }) => (
+// ───────────────────────── Fotografías ─────────────────────────
+// Fotos de Pexels (licencia Pexels: uso libre). Empaquetadas en public/media
+// como WebP para que funcionen sin conexión. Si una foto no carga, se muestra
+// la ilustración vectorial equivalente.
+
+export type PhotoId = SportId | 'welcome' | 'streak';
+
+const FOCAL: Partial<Record<PhotoId, string>> = {
+  football: 'center 45%',
+  running: 'center 30%',
+  calisthenics: 'center 25%',
+  cycling: 'center 55%',
+  mobility: 'center 30%',
+  recovery: 'center 30%',
+  other: 'center 25%',
+  home: 'center 60%',
+  welcome: 'center 20%',
+};
+
+/** Variantes de miniatura disponibles por deporte (además de la principal). */
+const THUMB_VARIANTS: Partial<Record<PhotoId, number>> = { gym: 3, football: 3, running: 3, swimming: 3, cycling: 3, calisthenics: 3, mobility: 3, home: 3, other: 2, recovery: 2 };
+
+export const photoUrl = (id: PhotoId, thumb = false, variant = 0) => {
+  const n = THUMB_VARIANTS[id] ?? 1;
+  const v = thumb ? variant % n : 0;
+  return `./media/${id}${v ? `-${v + 1}` : ''}${thumb ? '-thumb' : ''}.webp`;
+};
+
+const Photo = ({ id, thumb, variant = 0, fallback }: { id: PhotoId; thumb?: boolean; variant?: number; fallback: ReactNode }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <>{fallback}</>;
+  return (
+    <img
+      className="art-photo"
+      src={photoUrl(id, thumb, variant)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      style={{ objectPosition: FOCAL[id] ?? 'center' }}
+    />
+  );
+};
+
+export const SportArt = ({ sport, photo, height = 180, children, className = '' }: { sport: SportId; photo?: PhotoId; height?: number; children?: ReactNode; className?: string }) => (
   <div className={`art ${className}`} style={{ minHeight: height }}>
-    {ART[sport](height)}
+    <Photo id={photo ?? sport} fallback={ART[sport](height)} />
     <div className="art-content" style={{ minHeight: height }}>{children}</div>
   </div>
 );
 
-export const SportThumb = ({ sport }: { sport: SportId }) => <div className="thumb">{ART[sport](310)}</div>;
+export const SportThumb = ({ sport, variant = 0 }: { sport: SportId; variant?: number }) => (
+  <div className="thumb">
+    <Photo id={sport} thumb variant={variant} fallback={ART[sport](310)} />
+  </div>
+);
+
+/** Foto de portada a sangre con degradado hacia el fondo. */
+export const HeroPhoto = ({ id, height = 380, children }: { id: PhotoId; height?: number; children?: ReactNode }) => (
+  <div style={{ position: 'relative', height, overflow: 'hidden' }}>
+    <Photo id={id} fallback={<AthletesArt height={height} />} />
+    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,6,8,.35) 0%, rgba(5,6,8,0) 30%, rgba(5,6,8,.2) 60%, var(--bg) 100%)' }} />
+    {children}
+  </div>
+);
 
 // ───────────────────────── Bienvenida ─────────────────────────
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronLeft, ChevronRight, MoveHorizontal, Play, Plus, SkipForward, Trash2, Undo2 } from 'lucide-react';
 import type { PlannedSession, SportId, WorkoutLog } from '@/domain/types';
@@ -20,7 +20,37 @@ export const CalendarScreen = () => {
   const [sel, setSel] = useState(today());
   const [add, setAdd] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [touchDrag, setTouchDrag] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
   const update = useStore((s) => s.updatePlan);
+
+  // Arrastre táctil: tras mantener pulsada una sesión, se suelta sobre un día de la cuadrícula
+  useEffect(() => {
+    if (!touchDrag) return;
+    const cellAt = (t: Touch) => (document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-date]') as HTMLElement | null)?.dataset.date ?? null;
+    const move = (e: TouchEvent) => {
+      e.preventDefault();
+      setHover(cellAt(e.touches[0]));
+    };
+    const end = (e: TouchEvent) => {
+      const date = cellAt(e.changedTouches[0]);
+      if (date) {
+        update(touchDrag, { date });
+        toast(`Movida a ${relativeDay(date).toLowerCase()}`);
+        setSel(date);
+      }
+      setTouchDrag(null);
+      setHover(null);
+    };
+    document.addEventListener('touchmove', move, { passive: false });
+    document.addEventListener('touchend', end);
+    document.addEventListener('touchcancel', end);
+    return () => {
+      document.removeEventListener('touchmove', move);
+      document.removeEventListener('touchend', end);
+      document.removeEventListener('touchcancel', end);
+    };
+  }, [touchDrag, update]);
 
   const byDate = useMemo(() => {
     const m: Record<string, { plans: PlannedSession[]; logs: WorkoutLog[] }> = {};
@@ -48,6 +78,7 @@ export const CalendarScreen = () => {
     return (
       <button
         key={date}
+        data-date={date}
         onClick={() => setSel(date)}
         onDragOver={(e) => e.preventDefault()}
         onDrop={() => drop(date)}
@@ -56,8 +87,8 @@ export const CalendarScreen = () => {
           minHeight: compact ? 46 : 64,
           borderRadius: 12,
           padding: 4,
-          background: isSel ? 'color-mix(in srgb, var(--blue) 20%, var(--surface-1))' : 'var(--surface-1)',
-          border: `1px solid ${isToday ? 'var(--blue)' : 'var(--line)'}`,
+          background: hover === date ? 'color-mix(in srgb, var(--accent) 30%, var(--surface-1))' : isSel ? 'color-mix(in srgb, var(--accent) 14%, var(--surface-1))' : 'var(--surface-1)',
+          border: `1px solid ${hover === date ? 'var(--accent)' : isToday ? 'var(--accent)' : 'var(--line)'}`,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -109,13 +140,19 @@ export const CalendarScreen = () => {
         </>
       )}
 
-      <DayPanel date={sel} data={byDate[sel]} onDrag={setDragId} />
+      {touchDrag && <div className="demo-banner mt-8" style={{ position: 'sticky', top: 8, zIndex: 5 }}>Arrastra hasta el día al que quieras moverla y suelta.</div>}
+      <DayPanel date={sel} data={byDate[sel]} onDrag={setDragId} onTouchDrag={setTouchDrag} />
       <AddSheet open={add} date={sel} onClose={() => setAdd(false)} />
     </div>
   );
 };
 
-const DayPanel = ({ date, data, onDrag }: { date: string; data?: { plans: PlannedSession[]; logs: WorkoutLog[] }; onDrag: (id: string | null) => void }) => {
+const DayPanel = ({ date, data, onDrag, onTouchDrag }: { date: string; data?: { plans: PlannedSession[]; logs: WorkoutLog[] }; onDrag: (id: string | null) => void; onTouchDrag: (id: string) => void }) => {
+  const press = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
+  const cancelPress = () => {
+    if (press.current) clearTimeout(press.current.t);
+    press.current = null;
+  };
   const st = useStore();
   const nav = useNavigate();
   const start = useStartPlan();
@@ -131,7 +168,32 @@ const DayPanel = ({ date, data, onDrag }: { date: string; data?: { plans: Planne
       {plans.length === 0 && logs.length === 0 && <p className="small muted">Día libre. Toca + para añadir una sesión, un partido o un descanso.</p>}
       <div className="stack" style={{ ['--gap' as string]: '8px' }}>
         {plans.map((p) => (
-          <div key={p.id} className="card tight" draggable onDragStart={() => onDrag(p.id)} onDragEnd={() => onDrag(null)} style={{ opacity: p.status === 'skipped' ? 0.55 : 1 }}>
+          <div
+            key={p.id}
+            className="card tight"
+            draggable
+            onDragStart={() => onDrag(p.id)}
+            onDragEnd={() => onDrag(null)}
+            onTouchStart={(e) => {
+              if (p.status !== 'planned') return;
+              const t0 = e.touches[0];
+              press.current = {
+                x: t0.clientX,
+                y: t0.clientY,
+                t: setTimeout(() => {
+                  navigator.vibrate?.(25);
+                  onTouchDrag(p.id);
+                  press.current = null;
+                }, 380),
+              };
+            }}
+            onTouchMove={(e) => {
+              const t0 = e.touches[0];
+              if (press.current && Math.hypot(t0.clientX - press.current.x, t0.clientY - press.current.y) > 8) cancelPress();
+            }}
+            onTouchEnd={cancelPress}
+            style={{ opacity: p.status === 'skipped' ? 0.55 : 1, WebkitUserSelect: 'none', userSelect: 'none' }}
+          >
             <div className="row">
               <SportBadge sport={p.sport} />
               <div className="grow">

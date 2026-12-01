@@ -42,16 +42,19 @@ Principio clave: solo se guardan hechos (entrenamientos, planes, registros de re
 | 4. Smart Coach | Hecho (motor de reglas). Intérprete de peticiones en lenguaje natural, 3 opciones por petición, sustituir/quitar ejercicios, ajustar duración e intensidad, planes semanales y de 4 semanas, programas. |
 | 5. Rendimiento | Hecho. Estadísticas por semana/mes/año con comparativas, evolución de fuerza, récords con historial, mapa muscular interactivo, XP, rangos, niveles por deporte/ejercicio, 22 insignias. |
 | 6. Planificación | Hecho. Calendario día/semana/mes, mover/omitir/repetir sesiones, partidos y descansos, registro de recuperación, control de carga (sRPE, ratio agudo:crónico). |
-| 7. Comunidad | Pendiente: requiere servidor. Preparado el modelo (exportable, ajuste de perfil público). |
+| 7. Comunidad | Parcial: retos individuales con plazo. Amigos, retos grupales y clasificaciones requieren servidor. |
 
 ## Identidad visual
 
-Basada en la imagen de referencia: fondo negro/grafito, botones principales claros en forma de píldora, verde lima para estados activos y confirmación, dorado para nivel y rangos, titulares en Barlow Semi Condensed. Las "fotografías" son ilustraciones vectoriales empaquetadas con la app (escenas por deporte, figuras anatómicas femenina y masculina, emblemas de rango) para que todo funcione sin conexión. El perfil admite foto propia, guardada solo en el dispositivo.
+Basada en la imagen de referencia: fondo negro/grafito, botones principales claros en forma de píldora, verde lima para estados activos y confirmación, dorado para nivel y rangos, titulares en Barlow Semi Condensed.
+
+- **Fotografías**: fotos de [Pexels](https://www.pexels.com/license/) (uso libre) para cada deporte y la bienvenida, optimizadas en WebP y empaquetadas en `public/media` para que funcionen sin conexión. Si una no carga, se muestra la ilustración vectorial equivalente.
+- **Anatomía**: mapa ilustrado con las porciones reales de cada músculo, estrías según la dirección de las fibras y sombreado; versión femenina y masculina con proporciones propias.
+- **Rangos**: siete (Principiante, Intermedio, Avanzado, Experto, Élite, Top y Leyenda), con emblemas metálicos.
+- El perfil admite foto propia, guardada solo en el dispositivo.
 
 ## Pendiente y limitaciones conocidas
 
-- **Catálogo**: 110 ejercicios definidos a mano frente al objetivo de 1.000. Las sesiones y programas se generan combinando el catálogo con reglas, no son 500 sesiones escritas una a una. Crecerá por lotes revisados.
-- **Fotografía**: la referencia usa fotos de atletas; aquí son ilustraciones vectoriales porque el entorno de desarrollo no tiene acceso a bancos de imágenes. Los huecos de imagen están preparados para sustituirlas por fotos reales.
+- **Catálogo**: unos 180 ejercicios definidos a mano frente al objetivo de 1.000. Las sesiones y programas se generan combinando el catálogo con reglas, no son 500 sesiones escritas una a una. Crecerá por lotes revisados.
 - **Imágenes de ejercicios**: se usa el mapa anatómico con los músculos implicados; no hay fotos ni ilustraciones por ejercicio.
-- **Arrastrar sesiones** en el calendario funciona con ratón; en móvil se mueven con el botón "Mover".
-- Unidades en libras no implementadas (todo en kg).
+- **Comunidad**: hay retos individuales; amigos, retos grupales y clasificaciones requieren un servidor.

@@ -13,7 +13,7 @@ import { prsForLog } from '@/engine/records';
 import { estimateKcal } from '@/engine/stats';
 import { Chip, confirmAction, cssVar, Empty, Field, Sheet, Stepper, toast, TopBar } from '@/ui/ui';
 import { formatDate, monthName } from '@/utils/date';
-import { fmtDuration, fmtMinutes, fmtNumber, fmtPace, fmtVolume } from '@/utils/format';
+import { fmtDuration, fmtMinutes, fmtNumber, fmtPace, fmtVolume, fmtW } from '@/utils/format';
 import { fmtRecord } from '@/features/progress/recordFormat';
 import { useStartTemplate } from './useStartPlan';
 
@@ -164,7 +164,7 @@ export const LogDetail = () => {
                     <div key={s.id} className="row small" style={{ opacity: s.type === 'warmup' ? 0.6 : 1 }}>
                       <span className="tiny muted" style={{ width: 70 }}>{s.type === 'warmup' ? 'Calent.' : s.type === 'drop' ? 'Drop' : s.type === 'failure' ? 'Al fallo' : `Serie ${i + 1 - e.sets.slice(0, i).filter((x) => x.type === 'warmup').length}`}</span>
                       <span className="bold kbd-num grow">
-                        {s.durationSec ? fmtDuration(s.durationSec) : `${s.weightKg ? `${fmtNumber(s.weightKg, 1)} kg × ` : ''}${s.reps ?? 0} reps`}
+                        {s.durationSec ? fmtDuration(s.durationSec) : `${s.weightKg ? `${fmtW(s.weightKg)} × ` : ''}${s.reps ?? 0} reps`}
                       </span>
                       {s.rpe && <span className="tiny muted">RPE {s.rpe}</span>}
                     </div>

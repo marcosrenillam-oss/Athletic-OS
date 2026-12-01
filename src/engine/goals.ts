@@ -2,6 +2,7 @@ import type { Goal, WorkoutLog } from '@/domain/types';
 import { periodBounds, summarize } from './stats';
 import type { RecordsResult } from './records';
 import { exerciseName } from './exerciseLookup';
+import { fmtW, toUserWeight, weightUnit } from '@/utils/format';
 
 export interface GoalProgress {
   current: number;
@@ -26,7 +27,7 @@ export const goalTitle = (g: Pick<Goal, 'kind' | 'target' | 'exerciseId' | 'titl
     case 'weekly_minutes':
       return `${g.target} min por semana`;
     case 'exercise_weight':
-      return `${exerciseName(g.exerciseId ?? '')}: ${g.target} kg`;
+      return `${exerciseName(g.exerciseId ?? '')}: ${fmtW(g.target)}`;
     case 'run_distance':
       return `Correr ${g.target} km seguidos`;
     default:
@@ -44,12 +45,13 @@ export const goalProgress = (g: Goal, logs: WorkoutLog[], records: RecordsResult
     unit = g.kind === 'weekly_sessions' ? '' : ' min';
   } else if (g.kind === 'exercise_weight') {
     current = records.best[`ex:${g.exerciseId}:weight`]?.value ?? 0;
-    unit = ' kg';
+    unit = ` ${weightUnit()}`;
   } else if (g.kind === 'run_distance') {
     current = records.best['run:longest']?.value ?? 0;
     unit = ' km';
   } else current = g.manualProgress ?? 0;
   const ratio = g.target > 0 ? Math.min(1, current / g.target) : 0;
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-  return { current, target: g.target, ratio, label: `${fmt(current)}/${fmt(g.target)}${unit}`, done: current >= g.target };
+  const show = (n: number) => fmt(g.kind === 'exercise_weight' ? toUserWeight(n) : n);
+  return { current, target: g.target, ratio, label: `${show(current)}/${show(g.target)}${unit}`, done: current >= g.target };
 };

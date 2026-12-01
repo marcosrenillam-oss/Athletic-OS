@@ -26,10 +26,25 @@ export const fmtPace = (secPerKm: number, unit = '/km'): string => {
 export const fmtNumber = (n: number, digits = 0): string =>
   n.toLocaleString('es-ES', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
-export const fmtKg = (kg: number): string => `${fmtNumber(kg, 1)} kg`;
+// ───────── Unidades de peso (los datos se guardan siempre en kg) ─────────
+const LB = 2.20462;
+let unit: 'kg' | 'lb' = 'kg';
+export const setWeightUnit = (u: 'kg' | 'lb') => {
+  unit = u;
+};
+export const weightUnit = () => unit;
+/** kg → unidad del usuario (lb redondeadas a 0,5). */
+export const toUserWeight = (kg: number): number => (unit === 'lb' ? Math.round(kg * LB * 2) / 2 : kg);
+/** unidad del usuario → kg. */
+export const fromUserWeight = (v: number): number => (unit === 'lb' ? Math.round((v / LB) * 100) / 100 : v);
+export const fmtW = (kg: number, digits = 1): string => `${fmtNumber(toUserWeight(kg), digits)} ${unit}`;
+export const fmtKg = fmtW;
 
-export const fmtVolume = (kg: number): string =>
-  kg >= 10_000 ? `${fmtNumber(kg / 1000, 1)} t` : `${fmtNumber(kg)} kg`;
+export const fmtVolume = (kg: number): string => {
+  const v = toUserWeight(kg);
+  if (unit === 'lb') return v >= 20_000 ? `${fmtNumber(v / 1000, 1)}k lb` : `${fmtNumber(v)} lb`;
+  return kg >= 10_000 ? `${fmtNumber(kg / 1000, 1)} t` : `${fmtNumber(kg)} kg`;
+};
 
 export const plural = (n: number, one: string, many: string) => `${fmtNumber(n)} ${n === 1 ? one : many}`;
 

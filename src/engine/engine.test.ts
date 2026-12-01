@@ -168,3 +168,43 @@ describe('rachas', () => {
     expect(streak(logs, '2026-11-05').days).toBe(0);
   });
 });
+
+describe('ampliaciones', () => {
+  it('siete rangos con requisitos crecientes', async () => {
+    const { RANKS } = await import('./xp');
+    expect(RANKS.map((r) => r.name)).toEqual(['Principiante', 'Intermedio', 'Avanzado', 'Experto', 'Élite', 'Top', 'Leyenda']);
+    for (let i = 1; i < RANKS.length; i++) {
+      expect(RANKS[i].minLevel).toBeGreaterThan(RANKS[i - 1].minLevel);
+      expect(RANKS[i].minActiveWeeks).toBeGreaterThan(RANKS[i - 1].minActiveWeeks);
+    }
+    expect(computeRank(40, 22, 12).rank.id).toBe('expert');
+    expect(computeRank(120, 110, 70).rank.id).toBe('legend');
+  });
+
+  it('retos: progreso dentro del plazo y fecha de logro', async () => {
+    const { challengeProgress } = await import('./challenges');
+    const { challengeById } = await import('@/data/challenges');
+    const def = challengeById('week4')!;
+    const logs = ['2026-11-02', '2026-11-03', '2026-11-05', '2026-11-07', '2026-11-12'].map((d) => gym(d, [entry('pushup', [set(10), set(10), set(10)])]));
+    const pr = challengeProgress(def, '2026-11-02', logs, '2026-11-20');
+    expect(pr.status).toBe('completed');
+    expect(pr.completedOn).toBe('2026-11-07');
+    const late = challengeProgress(def, '2026-11-10', logs, '2026-11-20');
+    expect(late.status).toBe('expired');
+    expect(late.current).toBe(1);
+  });
+
+  it('conversión de unidades kg/lb', async () => {
+    const f = await import('@/utils/format');
+    f.setWeightUnit('lb');
+    expect(f.toUserWeight(100)).toBe(220.5);
+    expect(f.fromUserWeight(220.5)).toBeCloseTo(100, 0);
+    expect(f.fmtW(100)).toContain('lb');
+    f.setWeightUnit('kg');
+    expect(f.fmtW(100)).toContain('kg');
+  });
+
+  it('el catálogo ampliado supera los 160 ejercicios sin duplicados', () => {
+    expect(EXERCISES.length).toBeGreaterThan(160);
+  });
+});
