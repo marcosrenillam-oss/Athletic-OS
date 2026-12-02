@@ -17,7 +17,7 @@ import { fmtNumber } from '@/utils/format';
 type Mode = 'state' | 'rank' | 'week';
 const STATE_ORDER: MuscleState[] = ['good', 'ok', 'low', 'none'];
 const STATE_ICON = { good: CheckCircle2, ok: MinusCircle, low: AlertTriangle, none: CircleDashed };
-const NO_LOAD = new Set<MovementPattern>(['mobility', 'stretch', 'cardio']);
+const NO_LOAD = new Set<MovementPattern>(['mobility', 'stretch', 'cardio', 'sprint', 'agility']);
 const RANK_ORDER: MuscleRankId[] = ['none', 'beginner', 'good', 'advanced', 'elite'];
 
 export const MusclesScreen = () => {

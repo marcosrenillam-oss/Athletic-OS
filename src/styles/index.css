@@ -50,8 +50,12 @@
   --hero: radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(160deg, #1b1e25 0%, #0f1115 100%);
   --tabbar: rgba(8, 9, 12, 0.86);
   --tabbar-solid: #08090c;
-  --body-fill: #262a33;
-  --body-line: #363c49;
+  --body-fill: #2f3541;
+  --body-line: #4a5263;
+  --body-hair: #161a21;
+  --muscle-rest: #3e4555;
+  --muscle-gap: rgba(10, 12, 16, 0.7);
+  --muscle-glow: 0.55;
 }
 
 :root[data-theme='light'] {
@@ -88,8 +92,12 @@
   --hero: radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(160deg, #1d212a 0%, #0f1115 100%);
   --tabbar: rgba(255, 255, 255, 0.9);
   --tabbar-solid: #ffffff;
-  --body-fill: #d9dde5;
-  --body-line: #c3c9d4;
+  --body-fill: #dde1e8;
+  --body-line: #c2c8d3;
+  --body-hair: #8a93a4;
+  --muscle-rest: #c5ccd8;
+  --muscle-gap: rgba(255, 255, 255, 0.95);
+  --muscle-glow: 0.3;
 }
 
 * {
