@@ -1,3 +1,4 @@
+import { logMuscleLoad } from '@/engine/muscles';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Award, ChevronLeft, ChevronRight, Clock, Dumbbell, Flag, Users, Flame, History, PersonStanding, Route, Trophy } from 'lucide-react';
@@ -5,7 +6,7 @@ import type { MuscleId, WorkoutLog } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
 import { periodBounds, series, summarize, type Period } from '@/engine/stats';
-import { countWorkingSets, distanceKm, e1rm, logVolume, muscleSets, workingSets } from '@/engine/metrics';
+import { countWorkingSets, distanceKm, e1rm, logVolume, workingSets } from '@/engine/metrics';
 import { exerciseName, getExercise } from '@/engine/exerciseLookup';
 import { isValidLog } from '@/engine/validity';
 import { BarChart, HBarList, LineChart } from '@/components/Charts';
@@ -64,7 +65,7 @@ export const ProgressScreen = () => {
 
   const muscles = useMemo(() => {
     const acc: Partial<Record<MuscleId, number>> = {};
-    for (const l of logs) if (l.date >= b.from && l.date <= b.to && isValidLog(l)) for (const [k, v] of Object.entries(muscleSets(l))) acc[k as MuscleId] = (acc[k as MuscleId] ?? 0) + v;
+    for (const l of logs) if (l.date >= b.from && l.date <= b.to && isValidLog(l)) for (const [k, v] of Object.entries(logMuscleLoad(l))) acc[k as MuscleId] = (acc[k as MuscleId] ?? 0) + v;
     return Object.entries(acc).sort((x, y) => y[1] - x[1]).slice(0, 6);
   }, [logs, b.from, b.to]);
 
@@ -229,9 +230,9 @@ export const ProgressScreen = () => {
           )}
           {muscles.length > 0 && (
             <div className="section">
-              <SectionHead title="Series por grupo muscular" action="Anatomía" to="/progress/body" />
+              <SectionHead title="Trabajo por músculo" action="Ver músculos" to="/muscles" />
               <div className="card">
-                <HBarList format={(v) => `${fmtNumber(v, 1)} series`} items={muscles.map(([id, v]) => ({ label: muscleById(id as MuscleId).name, value: v, color: 'var(--blue)' }))} />
+                <HBarList format={(v) => `${fmtNumber(v, 1)} series eq.`} items={muscles.map(([id, v]) => ({ label: muscleById(id as MuscleId).name, value: v, color: 'var(--blue)' }))} />
               </div>
             </div>
           )}
@@ -282,7 +283,7 @@ export const ProgressScreen = () => {
 
       <div className="section grid-2">
         {[
-          { icon: PersonStanding, label: 'Anatomía', to: '/progress/body', c: 'var(--blue-2)' },
+          { icon: PersonStanding, label: 'Músculos', to: '/muscles', c: 'var(--blue-2)' },
           { icon: Award, label: 'Rangos y logros', to: '/progress/ranks', c: 'var(--gold)' },
           { icon: Trophy, label: 'Récords', to: '/progress/records', c: 'var(--gold)' },
           { icon: Flag, label: 'Retos', to: '/progress/challenges', c: 'var(--accent)' },

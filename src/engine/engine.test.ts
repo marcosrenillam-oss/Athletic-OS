@@ -226,3 +226,30 @@ describe('comunidad sin servidor', () => {
     expect(() => decodeSnapshot('no-es-un-codigo')).toThrow();
   });
 });
+
+describe('músculos con todos los deportes', () => {
+  it('running y fútbol suman trabajo a las piernas y el estado se valora', async () => {
+    const { computeMuscleStatus, logMuscleLoad } = await import('./muscles');
+    const run = (date: string): WorkoutLog => ({ id: `r${n++}`, sport: 'running', title: 'Rodaje', date, startedAt: `${date}T08:00:00.000Z`, durationMin: 45, rpe: 6, run: { type: 'easy', distanceKm: 8, durationSec: 2700 } });
+    const foot = (date: string): WorkoutLog => ({ id: `f${n++}`, sport: 'football', title: 'Partido', date, startedAt: `${date}T18:00:00.000Z`, durationMin: 90, rpe: 8, football: { kind: 'match', minutes: 90, goals: 0, assists: 0, focus: [] } });
+    expect(logMuscleLoad(run('2026-11-02')).calves).toBeGreaterThan(0);
+    expect(logMuscleLoad(run('2026-11-02')).chest).toBeUndefined();
+    const logs: WorkoutLog[] = [];
+    for (let w = 0; w < 4; w++) {
+      const d = (x: number) => `2026-11-${String(2 + w * 7 + x).padStart(2, '0')}`;
+      logs.push(run(d(0)), run(d(2)), foot(d(4)));
+    }
+    const st = computeMuscleStatus(logs, '2026-11-29');
+    expect(st.quads.weeklyAvg).toBeGreaterThan(0);
+    expect(st.quads.bySport.football).toBeGreaterThan(0);
+    expect(['ok', 'good']).toContain(st.calves.state);
+    expect(st.chest.state).toBe('low');
+    expect(st.quads.score).toBeGreaterThan(st.chest.score);
+  });
+
+  it('sin historial suficiente no juzga', async () => {
+    const { computeMuscleStatus } = await import('./muscles');
+    const st = computeMuscleStatus([], '2026-11-29');
+    expect(st.quads.state).toBe('none');
+  });
+});

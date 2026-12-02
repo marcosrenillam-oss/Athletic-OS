@@ -1,3 +1,4 @@
+import { bodyOf } from '@/domain/profile';
 import { useMemo } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Ban, ChevronRight, Heart, House, Pencil, Play, Plus, Trophy } from 'lucide-react';
@@ -28,7 +29,7 @@ export const ExerciseDetail = () => {
 
   const fav = st.favorites.includes(id);
   const disliked = st.profile?.dislikedExercises.includes(id) ?? false;
-  const sex = st.profile?.avatar.body ?? 'female';
+  const sex = bodyOf(st.profile);
   const { fills, opacity } = exerciseFills(ex.primary, ex.secondary);
   const showBack = [...ex.primary, ...ex.secondary].some((m) => muscleById(m).view !== 'front');
   const showFront = [...ex.primary, ...ex.secondary].some((m) => muscleById(m).view !== 'back');

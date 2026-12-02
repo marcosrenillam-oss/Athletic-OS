@@ -41,9 +41,11 @@ export const AvatarEditor = ({ p, set }: { p: P; set: Set }) => {
         <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) up({ photo: await fileToAvatar(f) }); e.target.value = ''; }} />
       </div>
       {a.photo && <p className="tiny muted center">La foto se guarda solo en este dispositivo. Sin foto se usa el avatar ilustrado.</p>}
-      <Field label="Silueta">
-        <Segmented value={a.body} onChange={(body) => up({ body })} options={[{ id: 'female', label: 'Femenina' }, { id: 'male', label: 'Masculina' }]} />
-      </Field>
+      {p.sex === 'unspecified' && (
+        <Field label="Silueta" hint="Como no has indicado tu sexo, elige la silueta para el avatar y los músculos.">
+          <Segmented value={a.body} onChange={(body) => up({ body })} options={[{ id: 'female', label: 'Femenina' }, { id: 'male', label: 'Masculina' }]} />
+        </Field>
+      )}
       <Field label="Peinado">
         <ChipSelect
           value={a.hair}
@@ -64,22 +66,30 @@ export const AvatarEditor = ({ p, set }: { p: P; set: Set }) => {
   );
 };
 
-export const BasicFields = ({ p, set }: { p: P; set: Set }) => (
+/** El sexo se elige una sola vez y la app lo aplica en todo (silueta anatómica, avatar, estimaciones). */
+export const SexField = ({ p, set }: { p: P; set: Set }) => (
+  <Field label="Sexo" hint="La app lo usa automáticamente para la silueta de músculos y el avatar.">
+    <Segmented
+      value={p.sex}
+      onChange={(sex) => set({ sex, avatar: sex === 'unspecified' ? p.avatar : { ...p.avatar, body: sex, hair: sex === 'male' && (p.avatar.hair === 'long' || p.avatar.hair === 'bun') ? 'short' : sex === 'female' && (p.avatar.hair === 'short' || p.avatar.hair === 'buzz') ? 'long' : p.avatar.hair } })}
+      options={[
+        { id: 'male', label: 'Hombre' },
+        { id: 'female', label: 'Mujer' },
+        { id: 'unspecified', label: 'Prefiero no decir' },
+      ]}
+    />
+  </Field>
+);
+
+/** compact: sin nombre ni sexo (en el onboarding se piden en el primer paso). */
+export const BasicFields = ({ p, set, compact }: { p: P; set: Set; compact?: boolean }) => (
   <div className="stack">
-    <Field label="Nombre">
-      <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="¿Cómo te llamas?" autoComplete="given-name" />
-    </Field>
-    <Field label="Sexo" hint="Se usa para la silueta anatómica y estimaciones. Puedes no indicarlo.">
-      <Segmented
-        value={p.sex}
-        onChange={(sex) => set({ sex, avatar: sex === 'unspecified' ? p.avatar : { ...p.avatar, body: sex, hair: sex === 'male' && (p.avatar.hair === 'long' || p.avatar.hair === 'bun') ? 'short' : sex === 'female' && (p.avatar.hair === 'short' || p.avatar.hair === 'buzz') ? 'long' : p.avatar.hair } })}
-        options={[
-          { id: 'female', label: 'Mujer' },
-          { id: 'male', label: 'Hombre' },
-          { id: 'unspecified', label: 'Prefiero no decir' },
-        ]}
-      />
-    </Field>
+    {!compact && (
+      <Field label="Nombre">
+        <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="¿Cómo te llamas?" autoComplete="given-name" />
+      </Field>
+    )}
+    {!compact && <SexField p={p} set={set} />}
     <div className="grid-2">
       <Field label="Año de nacimiento">
         <input className="input" inputMode="numeric" value={p.birthYear ?? ''} onChange={(e) => set({ birthYear: e.target.value ? Number(e.target.value.replace(/\D/g, '').slice(0, 4)) : undefined })} placeholder="1995" />

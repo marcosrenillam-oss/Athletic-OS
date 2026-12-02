@@ -1,3 +1,4 @@
+import { bodyOf } from '@/domain/profile';
 import { Share2, Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
 import type { BadgeTier, UnlockedAchievement } from '@/engine/achievements';
 import { useStore } from '@/store/store';
@@ -60,7 +61,7 @@ export const RanksScreen = () => {
   const rankIdx = RANKS.indexOf(d.rank.rank);
   const nav = useNavigate();
   const colors = useStore((s) => s.settings.rankColors);
-  const sex = useStore((s) => s.profile?.avatar.body ?? 'female');
+  const sex = bodyOf(useStore((s) => s.profile));
   const ORDER: MuscleRankId[] = ['none', 'beginner', 'good', 'advanced', 'elite'];
   const muscleTop = useMemo(() => Object.values(computeMuscleStatus(logs)).filter((m) => m.rank !== 'none').sort((a, b) => ORDER.indexOf(b.rank) - ORDER.indexOf(a.rank) || b.weeklyAvg - a.weeklyAvg).slice(0, 6) as { id: MuscleId; rank: MuscleRankId }[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,12 +108,12 @@ export const RanksScreen = () => {
 
       {muscleTop.length > 0 && (
         <div className="section">
-          <SectionHead title="Tus rangos por músculo" action="Ver todos" to="/progress/body" />
+          <SectionHead title="Tus rangos por músculo" action="Ver todos" to="/muscles" />
           <div className="row scroll-x" style={{ ['--gap' as string]: '10px', margin: '0 -16px', padding: '0 16px' }}>
             {muscleTop.map((m) => {
               const view = muscleById(m.id).view === 'back' ? 'back' : 'front';
               return (
-                <button key={m.id} className="card tight center" style={{ minWidth: 96, padding: '10px 6px' }} onClick={() => nav('/progress/body')}>
+                <button key={m.id} className="card tight center" style={{ minWidth: 96, padding: '10px 6px' }} onClick={() => nav('/muscles')}>
                   <div style={{ height: 84, display: 'grid', placeItems: 'center' }}>
                     <BodyMap sex={sex} view={view} fills={{ [m.id]: colors[m.rank] }} height={84} focus={m.id} />
                   </div>

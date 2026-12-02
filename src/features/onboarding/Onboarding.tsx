@@ -10,7 +10,7 @@ import { Bar, Switch } from '@/ui/ui';
 import { BrandLockup } from '@/components/Logo';
 import { HeroPhoto } from '@/components/Art';
 import { DEFAULT_AVATAR } from '@/components/Avatar';
-import { AvailabilityFields, AvatarEditor, BasicFields, GoalSportFields, LevelFields, LimitFields } from '../profile/fields';
+import { AvailabilityFields, AvatarEditor, BasicFields, SexField, GoalSportFields, LevelFields, LimitFields } from '../profile/fields';
 
 const blank = (): UserProfile => ({
   id: uid('user'),
@@ -32,7 +32,7 @@ const blank = (): UserProfile => ({
 });
 
 const STEPS = [
-  { title: 'Empecemos', sub: 'Tu nombre y tu avatar.' },
+  { title: 'Empecemos', sub: 'Tu nombre, tu sexo y tu avatar.' },
   { title: 'Tus datos', sub: 'Todo es opcional y editable.' },
   { title: 'Tu nivel', sub: 'Para ajustar volumen y ejercicios.' },
   { title: 'Objetivos y deportes', sub: 'Elige todo lo que te interese.' },
@@ -114,10 +114,11 @@ export const Onboarding = () => {
       {step === 0 && (
         <div className="stack">
           <input className="input" autoFocus value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Tu nombre" aria-label="Nombre" />
+          <SexField p={p} set={set} />
           <AvatarEditor p={p} set={set} />
         </div>
       )}
-      {step === 1 && <BasicFields p={p} set={set} />}
+      {step === 1 && <BasicFields p={p} set={set} compact />}
       {step === 2 && <LevelFields p={p} set={set} />}
       {step === 3 && <GoalSportFields p={p} set={set} />}
       {step === 4 && <AvailabilityFields p={p} set={set} />}

@@ -30,7 +30,7 @@ import { RecoveryScreen } from '@/features/coach/RecoveryScreen';
 import { ProgramsScreen } from '@/features/coach/ProgramsScreen';
 import { ProgressScreen } from '@/features/progress/ProgressScreen';
 import { RecordsScreen } from '@/features/progress/RecordsScreen';
-import { BodyScreen } from '@/features/progress/BodyScreen';
+import { MusclesScreen } from '@/features/muscles/MusclesScreen';
 import { RanksScreen } from '@/features/progress/RanksScreen';
 import { ChallengesScreen } from '@/features/progress/ChallengesScreen';
 import { FriendsScreen } from '@/features/social/FriendsScreen';
@@ -105,7 +105,8 @@ const Routed = () => {
       <Route path="/train/timer" element={<TimerScreen />} />
       <Route path="/progress" element={<ProgressScreen />} />
       <Route path="/progress/records" element={<RecordsScreen />} />
-      <Route path="/progress/body" element={<BodyScreen />} />
+      <Route path="/muscles" element={<MusclesScreen />} />
+      <Route path="/progress/body" element={<Navigate to="/muscles" replace />} />
       <Route path="/progress/ranks" element={<RanksScreen />} />
       <Route path="/progress/challenges" element={<ChallengesScreen />} />
       <Route path="/friends" element={<FriendsScreen />} />

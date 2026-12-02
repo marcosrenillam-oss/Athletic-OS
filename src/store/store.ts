@@ -225,8 +225,8 @@ export const useStore = create<Store>()(
     (setState, getState) => ({
       ...initial,
 
-      setProfile: (profile) => setState({ profile }),
-      updateProfile: (p) => setState((s) => (s.profile ? { profile: { ...s.profile, ...p } } : {})),
+      setProfile: (profile) => setState({ profile: syncBody(profile) }),
+      updateProfile: (p) => setState((s) => (s.profile ? { profile: syncBody({ ...s.profile, ...p }) } : {})),
       updateSettings: (p) => setState((s) => ({ settings: { ...s.settings, ...p } })),
 
       addLog: (log) => {
@@ -451,6 +451,9 @@ export const useStore = create<Store>()(
   ),
 );
 
+/** El sexo indicado manda: la silueta del avatar y de los músculos lo sigue siempre. */
+const syncBody = (p: UserProfile): UserProfile => (p.sex !== 'unspecified' && p.avatar.body !== p.sex ? { ...p, avatar: { ...p.avatar, body: p.sex } } : p);
+
 /** Normaliza datos importados o de versiones anteriores. */
 export const migrate = (data: Partial<PersistedState>): PersistedState => {
   const settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
@@ -476,6 +479,7 @@ export const migrate = (data: Partial<PersistedState>): PersistedState => {
     goals: data.goals ?? [],
     challenges: data.challenges ?? [],
     friends: data.friends ?? [],
+    profile: data.profile ? syncBody(data.profile) : (data.profile ?? null),
   };
 };
 

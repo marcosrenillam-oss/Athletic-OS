@@ -755,7 +755,13 @@ a.list-row:active {
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+/* Se esconde al bajar y vuelve al subir: más pantalla para el contenido */
+.tabbar.hidden {
+  transform: translate(-50%, calc(100% + 2px));
 }
 /* Prolonga el fondo por debajo del borde: si iOS o Safari dejan un hueco, no se ve una franja */
 .tabbar::after {
@@ -777,8 +783,19 @@ a.list-row:active {
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  min-width: 0;
   transition: color 0.15s;
+}
+@media (max-width: 374px) {
+  .tab {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+  .tab .pill {
+    width: 40px;
+  }
 }
 .tab.on {
   color: var(--accent);
@@ -813,6 +830,10 @@ a.list-row:active {
   align-items: center;
   gap: 10px;
   box-shadow: var(--shadow);
+  transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.active-banner.low {
+  bottom: calc(max(6px, var(--sa-b)) + 10px);
 }
 
 /* ───────────── Hoja inferior (modal) ───────────── */
