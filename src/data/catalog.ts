@@ -179,19 +179,24 @@ export const FOOTBALL_FOCUS: { id: FootballFocus; name: string }[] = [
   { id: 'tactics', name: 'Táctica' },
 ];
 
+/** Colores de los niveles musculares (personalizables en Ajustes). */
 export const DEFAULT_RANK_COLORS: Record<MuscleRankId, string> = {
-  none: '#5b6170',
-  beginner: '#3d7bff',
-  good: '#22c55e',
-  advanced: '#a855f7',
-  elite: '#f5b82e',
+  none: '#4b5161',
+  novice: '#8d95a8',
+  beginner: '#d08a52',
+  intermediate: '#a9bdd6',
+  advanced: '#f2c14e',
+  expert: '#2fd4b9',
+  elite: '#b46dff',
 };
 
 export const MUSCLE_RANK_NAMES: Record<MuscleRankId, string> = {
-  none: 'Sin trabajar',
-  beginner: 'Iniciación',
-  good: 'Buen nivel',
+  none: 'Sin medir',
+  novice: 'Novato',
+  beginner: 'Principiante',
+  intermediate: 'Intermedio',
   advanced: 'Avanzado',
+  expert: 'Experto',
   elite: 'Élite',
 };
 

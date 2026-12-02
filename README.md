@@ -65,3 +65,11 @@ Basada en la imagen de referencia: fondo negro/grafito, botones principales clar
 - **Catálogo**: unos 235 ejercicios definidos a mano frente al objetivo de 1.000. Las sesiones y programas se generan combinando el catálogo con reglas, no son 500 sesiones escritas una a una. Crecerá por lotes revisados.
 - **Imágenes de ejercicios**: se usa el mapa anatómico con los músculos implicados; no hay fotos ni ilustraciones por ejercicio.
 - **Comunidad**: funciona sin servidor mediante enlaces (amigos, clasificación, retos en grupo, compartir). No hay actualización en tiempo real: los datos de un amigo se refrescan cuando envía un enlace nuevo.
+
+## Sistema de medición muscular y análisis por foto
+
+- **Nivel por músculo** (`src/engine/levels.ts`, tablas en `src/engine/standards.ts`): se calcula con mediciones, no contando sesiones.
+  - Fuerza: 1RM estimado de cada ejercicio relativo al peso corporal y comparado con estándares por sexo (más de 90 ejercicios mapeados; los de peso corporal por repeticiones o segundos, con lastre convertido).
+  - Resistencia: 5 km equivalentes en running (fórmula de Riegel), 400 m de crol equivalentes en natación (ajuste por estilo), velocidad media en ciclismo (ajuste por desnivel y montaña) y minutos de fútbol (tope en Avanzado).
+  - Niveles: Novato, Principiante, Intermedio, Avanzado, Experto y Élite, con grados I–III; insignia distinta por nivel (`src/components/TierBadge.tsx`).
+- **Análisis por foto** (`src/features/body/poseAnalyzer.ts`, `src/engine/physique.ts`, memoria en `src/data/bodyTypes.ts`): todo en el dispositivo con MediaPipe Pose Landmarker (Google, licencia Apache 2.0; modelo y WASM en `public/mediapipe/`, se cachean al primer uso). Mide anchuras de la silueta frente a la altura, clasifica el tipo de cuerpo con tablas predefinidas y estima el nivel por zonas. Es una estimación por proporciones, no una prueba médica.

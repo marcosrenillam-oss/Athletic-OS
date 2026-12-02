@@ -1381,3 +1381,11 @@ body {
   min-height: 0;
   height: 100%;
 }
+
+/* Indicador de análisis en curso */
+.spin-soft {
+  animation: spin-soft 1.4s ease-in-out infinite;
+}
+@keyframes spin-soft {
+  50% { opacity: 0.35; transform: scale(0.92); }
+}

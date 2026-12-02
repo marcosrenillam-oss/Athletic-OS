@@ -188,7 +188,43 @@ export interface Settings {
   profilePublic: boolean; // preparado para comunidad
 }
 
-export type MuscleRankId = 'none' | 'beginner' | 'good' | 'advanced' | 'elite';
+/** Nivel de cada músculo según el sistema de medición (fuerza, resistencia y foto). */
+export type MuscleRankId = 'none' | 'novice' | 'beginner' | 'intermediate' | 'advanced' | 'expert' | 'elite';
+
+export type BodyTypeId = 'v_shape' | 'inverted_triangle' | 'rectangle' | 'triangle' | 'oval' | 'hourglass';
+
+/** Proporciones medidas en una foto frontal, relativas a la altura (anchuras de silueta). */
+export interface PhysiqueRatios {
+  shoulders: number;
+  waist: number;
+  hips: number;
+  arm: number;
+  forearm: number;
+  thigh: number;
+  calf: number;
+  armL: number;
+  armR: number;
+  thighL: number;
+  thighR: number;
+  calfL: number;
+  calfR: number;
+  shoulderTilt: number; // grados
+  hipTilt: number;
+}
+
+/** Análisis corporal por foto. Se calcula en el propio móvil y se guarda solo aquí. */
+export interface BodyScan {
+  id: string;
+  date: ISODate;
+  sex: 'male' | 'female';
+  heightCm?: number;
+  ratios: PhysiqueRatios;
+  reliable: Partial<Record<keyof PhysiqueRatios, boolean>>;
+  bodyType: BodyTypeId;
+  scores: Partial<Record<MuscleId, number>>; // 0–6 en la escala de niveles
+  warnings: string[];
+  thumb?: string; // miniatura opcional (solo en el dispositivo)
+}
 
 // ───────────────────────── Registro de entrenamiento ─────────────────────────
 
@@ -405,6 +441,7 @@ export interface PersistedState {
   goals: Goal[];
   challenges: { id: string; joinedAt: ISODate }[];
   friends: FriendSnapshot[];
+  bodyScans: BodyScan[];
   demo: boolean; // true si se cargaron datos de demostración
 }
 

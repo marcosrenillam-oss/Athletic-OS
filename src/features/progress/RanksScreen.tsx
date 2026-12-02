@@ -1,3 +1,5 @@
+import { useLevels } from '@/features/muscles/useLevels';
+import { TierBadge } from '@/components/TierBadge';
 import { bodyOf } from '@/domain/profile';
 import { Share2, Calendar, CheckCircle2, ChevronRight, Circle, Compass, Dumbbell, Flame, Footprints, Lock, Medal, Mountain, Star, Target, Trophy, Waves, Zap } from 'lucide-react';
 import type { BadgeTier, UnlockedAchievement } from '@/engine/achievements';
@@ -8,15 +10,12 @@ import { exerciseName } from '@/engine/exerciseLookup';
 import { workingSets } from '@/engine/metrics';
 import { sportById } from '@/data/catalog';
 import { SportBadge } from '@/components/SportIcon';
-import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bar, SectionHead, toast, TopBar } from '@/ui/ui';
 import { shareCard } from '@/features/social/share';
 import { RankBadge } from '@/components/Art';
 import { BodyMap } from '@/components/BodyMap';
-import { computeMuscleStatus } from '@/engine/muscles';
-import { MUSCLE_RANK_NAMES, muscleById } from '@/data/catalog';
-import type { MuscleId, MuscleRankId } from '@/domain/types';
+import { muscleById } from '@/data/catalog';
 import { formatDate } from '@/utils/date';
 import { fmtNumber } from '@/utils/format';
 import type { SportId } from '@/domain/types';
@@ -62,10 +61,8 @@ export const RanksScreen = () => {
   const nav = useNavigate();
   const colors = useStore((s) => s.settings.rankColors);
   const sex = bodyOf(useStore((s) => s.profile));
-  const ORDER: MuscleRankId[] = ['none', 'beginner', 'good', 'advanced', 'elite'];
-  const muscleTop = useMemo(() => Object.values(computeMuscleStatus(logs)).filter((m) => m.rank !== 'none').sort((a, b) => ORDER.indexOf(b.rank) - ORDER.indexOf(a.rank) || b.weeklyAvg - a.weeklyAvg).slice(0, 6) as { id: MuscleId; rank: MuscleRankId }[],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [logs]);
+  const levels = useLevels();
+  const muscleTop = Object.values(levels.muscles).filter((m) => m.score !== null).sort((a, b) => b.score! - a.score!).slice(0, 6);
 
   // Niveles por deporte (misma curva sobre el XP de cada deporte)
   const sportLevels = Object.entries(d.xp.bySport).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)) as [SportId, number][];
@@ -108,7 +105,7 @@ export const RanksScreen = () => {
 
       {muscleTop.length > 0 && (
         <div className="section">
-          <SectionHead title="Tus rangos por músculo" action="Ver todos" to="/muscles" />
+          <SectionHead title="Tus niveles por músculo" action="Ver todos" to="/muscles" />
           <div className="row scroll-x" style={{ ['--gap' as string]: '10px', margin: '0 -16px', padding: '0 16px' }}>
             {muscleTop.map((m) => {
               const view = muscleById(m.id).view === 'back' ? 'back' : 'front';
@@ -118,7 +115,9 @@ export const RanksScreen = () => {
                     <BodyMap sex={sex} view={view} fills={{ [m.id]: colors[m.rank] }} height={84} focus={m.id} />
                   </div>
                   <div className="tiny bold mt-4 ellipsis">{muscleById(m.id).name}</div>
-                  <div className="tiny" style={{ color: colors[m.rank] }}>{MUSCLE_RANK_NAMES[m.rank]}</div>
+                  <div className="row tiny" style={{ justifyContent: 'center', ['--gap' as string]: '4px', color: colors[m.rank] }}>
+                    <TierBadge rank={m.rank} size={16} /> {m.label}
+                  </div>
                 </button>
               );
             })}

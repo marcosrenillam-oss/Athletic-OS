@@ -35,7 +35,17 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: 'index.html',
-        globIgnores: ['splash/**'],
+        globIgnores: ['splash/**', 'mediapipe/**', 'scantest/**'],
+        // El analizador corporal (~19 MB) no se precarga: se descarga la primera vez que se usa
+        // y queda guardado para funcionar sin conexión.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/mediapipe/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'body-analyzer', expiration: { maxEntries: 10 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
   ],

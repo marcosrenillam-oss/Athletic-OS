@@ -251,20 +251,44 @@ describe('músculos con todos los deportes', () => {
     const { computeMuscleStatus } = await import('./muscles');
     const st = computeMuscleStatus([], '2026-11-29');
     expect(st.quads.state).toBe('none');
-    expect(st.quads.level).toBe(0);
+  });
+});
+
+describe('sistema de medición de niveles', () => {
+  const prof = (sex: 'male' | 'female', weightKg?: number) => ({ id: 'u', name: 'X', sex, weightKg, avatar: { body: sex, hair: 'short', skin: '#000', accent: '#000' }, level: 'beginner', experienceYears: 0, goals: [], sports: [], availableDays: [], sessionMinutes: 45, equipment: [], place: 'gym', dislikedExercises: [], avoidMuscles: [], limitationsNote: '', createdAt: '' }) as never;
+  const run = (km: number, min: number): WorkoutLog => ({ id: `r${n++}`, sport: 'running', title: 'R', date: '2026-11-20', startedAt: '2026-11-20T08:00:00.000Z', durationMin: min, run: { type: 'race', distanceKm: km, durationSec: min * 60 } });
+
+  it('el ritmo cuenta: no es lo mismo 4:00 que 6:00 el km', async () => {
+    const { computeMuscleLevels } = await import('./levels');
+    const fast = computeMuscleLevels([run(5, 20)], prof('male', 75), [], '2026-11-29').muscles.quads;
+    const slow = computeMuscleLevels([run(5, 30)], prof('male', 75), [], '2026-11-29').muscles.quads;
+    expect(fast.rank).toBe('expert');
+    expect(slow.rank).toBe('intermediate');
+    expect(fast.endurance?.next).toMatch(/Élite/);
+    expect(computeMuscleLevels([run(5, 30)], prof('male', 75), [], '2026-11-29').muscles.chest.rank).toBe('none');
+    // Secundario (abdomen): un nivel menos y su objetivo apunta a su propio siguiente nivel
+    const abs = computeMuscleLevels([run(5, 30)], prof('male', 75), [], '2026-11-29').muscles.abs;
+    expect(abs.rank).toBe('beginner');
+    expect(abs.best?.next).toMatch(/^Intermedio: 5 km en 25:00/);
   });
 
-  it('una sola salida de running ya cuenta: piernas con nivel y rango de iniciación', async () => {
-    const { computeMuscleStatus, muscleLevel } = await import('./muscles');
-    const one: WorkoutLog = { id: 'r1', sport: 'running', title: 'Rodaje', date: '2026-11-29', startedAt: '2026-11-29T08:00:00.000Z', durationMin: 60, rpe: 7, run: { type: 'easy', distanceKm: 10, durationSec: 3600 } };
-    const st = computeMuscleStatus([one], '2026-11-29');
-    expect(st.calves.state).not.toBe('none');
-    expect(st.calves.rank).toBe('beginner');
-    expect(st.calves.level).toBeGreaterThanOrEqual(2);
-    expect(st.chest.state).toBe('none');
-    expect(muscleLevel(0).level).toBe(0);
-    expect(muscleLevel(1).level).toBe(1);
-    expect(muscleLevel(4).level).toBe(2);
-    expect(muscleLevel(12).level).toBe(3);
+  it('la fuerza es relativa al peso corporal y al sexo', async () => {
+    const { computeMuscleLevels } = await import('./levels');
+    const bench = gym('2026-11-25', [entry('bench_press', [set(5, 79), set(5, 79), set(5, 79)])]);
+    const light = computeMuscleLevels([bench], prof('male', 60), [], '2026-11-29').muscles.chest;
+    const heavy = computeMuscleLevels([bench], prof('male', 100), [], '2026-11-29').muscles.chest;
+    const woman = computeMuscleLevels([bench], prof('female', 60), [], '2026-11-29').muscles.chest;
+    expect(light.score!).toBeGreaterThan(heavy.score!);
+    expect(light.rank).toBe('expert');
+    expect(heavy.rank).toBe('intermediate');
+    expect(woman.rank).toBe('elite');
+    // los secundarios reciben algo menos
+    expect(computeMuscleLevels([bench], prof('male', 60), [], '2026-11-29').muscles.triceps.score!).toBeLessThan(light.score!);
+  });
+
+  it('las repeticiones con el propio peso también miden', async () => {
+    const { computeMuscleLevels } = await import('./levels');
+    const pu = gym('2026-11-25', [entry('pullup', [set(12), set(10), set(8)])]);
+    expect(computeMuscleLevels([pu], prof('male', 75), [], '2026-11-29').muscles.lats.rank).toBe('advanced');
   });
 });

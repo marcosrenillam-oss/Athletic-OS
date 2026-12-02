@@ -5,6 +5,7 @@ import type {
   ActiveSession,
   Exercise,
   ExerciseEntry,
+  BodyScan,
   FriendSnapshot,
   Goal,
   PersistedState,
@@ -128,6 +129,7 @@ const initial: PersistedState = {
   goals: [],
   challenges: [],
   friends: [],
+  bodyScans: [],
   demo: false,
 };
 
@@ -184,6 +186,8 @@ interface Actions {
   leaveChallenge: (id: string, joinedAt: string) => void;
   upsertFriend: (f: FriendSnapshot) => 'added' | 'updated';
   removeFriend: (id: string) => void;
+  saveBodyScan: (b: BodyScan) => void;
+  deleteBodyScan: (id: string) => void;
 
   // Datos
   importData: (data: PersistedState) => void;
@@ -410,6 +414,8 @@ export const useStore = create<Store>()(
         return exists ? 'updated' : 'added';
       },
       removeFriend: (id) => setState((s) => ({ friends: s.friends.filter((f) => f.id !== id) })),
+      saveBodyScan: (b) => setState((s) => ({ bodyScans: [...s.bodyScans.filter((x) => x.id !== b.id), b].sort((x, y) => x.date.localeCompare(y.date)) })),
+      deleteBodyScan: (id) => setState((s) => ({ bodyScans: s.bodyScans.filter((x) => x.id !== id) })),
       leaveChallenge: (id, joinedAt) => setState((s) => ({ challenges: s.challenges.filter((c) => !(c.id === id && c.joinedAt === joinedAt)) })),
 
       importData: (data) => {
@@ -441,6 +447,7 @@ export const useStore = create<Store>()(
         goals: s.goals,
         challenges: s.challenges,
         friends: s.friends,
+        bodyScans: s.bodyScans,
         demo: s.demo,
       }),
       migrate: (persisted) => migrate(persisted as PersistedState),
@@ -464,7 +471,8 @@ export const migrate = (data: Partial<PersistedState>): PersistedState => {
     if (!ids.has(w.id)) widgets.splice(Math.min(i, widgets.length), 0, w);
   });
   settings.homeWidgets = widgets;
-  settings.rankColors = { ...DEFAULT_RANK_COLORS, ...settings.rankColors };
+  // Los colores del sistema anterior de rangos musculares (con 'good') se sustituyen por los nuevos niveles
+  settings.rankColors = 'good' in (settings.rankColors ?? {}) ? { ...DEFAULT_RANK_COLORS } : { ...DEFAULT_RANK_COLORS, ...settings.rankColors };
   return {
     ...initial,
     ...data,
@@ -479,6 +487,7 @@ export const migrate = (data: Partial<PersistedState>): PersistedState => {
     goals: data.goals ?? [],
     challenges: data.challenges ?? [],
     friends: data.friends ?? [],
+    bodyScans: data.bodyScans ?? [],
     profile: data.profile ? syncBody(data.profile) : (data.profile ?? null),
   };
 };
