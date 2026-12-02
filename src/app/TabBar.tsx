@@ -28,7 +28,9 @@ const useHideOnScroll = (pathname: string) => {
         raf = 0;
         const y = el.scrollTop;
         const dy = y - lastY;
-        if (y < 40) setHidden(false);
+        // Al llegar al final vuelve a aparecer: así no queda un hueco vacío debajo del contenido
+        const atEnd = y + el.clientHeight >= el.scrollHeight - 32;
+        if (y < 40 || atEnd || el.scrollHeight <= el.clientHeight + 80) setHidden(false);
         else if (dy > 6) setHidden(true);
         else if (dy < -6) setHidden(false);
         if (Math.abs(dy) > 6 || y < 40) lastY = y;

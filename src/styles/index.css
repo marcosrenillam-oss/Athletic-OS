@@ -247,7 +247,7 @@ p {
   position: relative;
 }
 .screen {
-  padding: calc(var(--sa-t) + 14px) 16px calc(var(--sa-b) + var(--tabbar-h) + 28px);
+  padding: calc(var(--sa-t) + 14px) 16px calc(var(--sa-b) + var(--tabbar-h) + 16px);
   animation: screen-in 0.22s ease-out;
 }
 .screen.no-tabbar {
