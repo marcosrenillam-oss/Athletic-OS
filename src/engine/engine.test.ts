@@ -243,13 +243,28 @@ describe('músculos con todos los deportes', () => {
     expect(st.quads.weeklyAvg).toBeGreaterThan(0);
     expect(st.quads.bySport.football).toBeGreaterThan(0);
     expect(['ok', 'good']).toContain(st.calves.state);
-    expect(st.chest.state).toBe('low');
+    expect(st.chest.state).toBe('none');
     expect(st.quads.score).toBeGreaterThan(st.chest.score);
   });
 
-  it('sin historial suficiente no juzga', async () => {
+  it('sin entrenamientos no hay trabajo', async () => {
     const { computeMuscleStatus } = await import('./muscles');
     const st = computeMuscleStatus([], '2026-11-29');
     expect(st.quads.state).toBe('none');
+    expect(st.quads.level).toBe(0);
+  });
+
+  it('una sola salida de running ya cuenta: piernas con nivel y rango de iniciación', async () => {
+    const { computeMuscleStatus, muscleLevel } = await import('./muscles');
+    const one: WorkoutLog = { id: 'r1', sport: 'running', title: 'Rodaje', date: '2026-11-29', startedAt: '2026-11-29T08:00:00.000Z', durationMin: 60, rpe: 7, run: { type: 'easy', distanceKm: 10, durationSec: 3600 } };
+    const st = computeMuscleStatus([one], '2026-11-29');
+    expect(st.calves.state).not.toBe('none');
+    expect(st.calves.rank).toBe('beginner');
+    expect(st.calves.level).toBeGreaterThanOrEqual(2);
+    expect(st.chest.state).toBe('none');
+    expect(muscleLevel(0).level).toBe(0);
+    expect(muscleLevel(1).level).toBe(1);
+    expect(muscleLevel(4).level).toBe(2);
+    expect(muscleLevel(12).level).toBe(3);
   });
 });

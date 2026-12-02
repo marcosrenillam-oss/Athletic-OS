@@ -188,7 +188,7 @@ export const DEFAULT_RANK_COLORS: Record<MuscleRankId, string> = {
 };
 
 export const MUSCLE_RANK_NAMES: Record<MuscleRankId, string> = {
-  none: 'Sin datos suficientes',
+  none: 'Sin trabajar',
   beginner: 'Iniciación',
   good: 'Buen nivel',
   advanced: 'Avanzado',

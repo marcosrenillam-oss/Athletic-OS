@@ -753,7 +753,7 @@ a.list-row:active {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 0;
+  bottom: calc(0px - var(--app-gap, 0px));
   width: 100%;
   max-width: 560px;
   z-index: 40;
@@ -828,7 +828,7 @@ a.list-row:active {
   transform: translateX(-50%);
   width: calc(100% - 20px);
   max-width: 540px;
-  bottom: calc(max(6px, var(--sa-b)) + var(--tabbar-h) + 10px);
+  bottom: calc(max(6px, var(--sa-b)) + var(--tabbar-h) + 10px - var(--app-gap, 0px));
   z-index: 39;
   background: #a6ee4a;
   color: #0a0d06;
@@ -841,13 +841,16 @@ a.list-row:active {
   transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .active-banner.low {
-  bottom: calc(max(6px, var(--sa-b)) + 10px);
+  bottom: calc(max(6px, var(--sa-b)) + 10px - var(--app-gap, 0px));
 }
 
 /* ───────────── Hoja inferior (modal) ───────────── */
 .sheet-backdrop {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-h, 100%);
   background: rgba(0, 0, 0, 0.55);
   z-index: 60;
   display: flex;
@@ -858,7 +861,7 @@ a.list-row:active {
 .sheet {
   width: 100%;
   max-width: 560px;
-  max-height: 92dvh;
+  max-height: calc(var(--app-h, 100dvh) * 0.92);
   background: var(--bg-2);
   border-top-left-radius: 24px;
   border-top-right-radius: 24px;
@@ -909,7 +912,7 @@ a.list-row:active {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 0;
+  bottom: calc(0px - var(--app-gap, 0px));
   width: 100%;
   max-width: 560px;
   z-index: 45;
@@ -1309,13 +1312,17 @@ select {
    dentro de .app-scroll, y sin efecto rebote. */
 html,
 body {
-  height: 100%;
+  height: var(--app-h, 100%);
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* Alto en píxeles medido de la pantalla real (no "inset: 0"): iOS calcula mal
+   los contenedores fijos del tamaño de la vista en la app instalada. */
 body {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   width: 100%;
   min-height: 0;
 }
@@ -1323,9 +1330,37 @@ body {
   height: 100%;
 }
 .app {
-  height: 100%;
+  height: var(--app-h, 100%);
   min-height: 0;
   overflow: hidden;
+}
+
+/* Solo vertical: en horizontal se pide girar el móvil */
+.rotate-lock {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  .rotate-lock {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--bg);
+    color: var(--text);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 24px;
+  }
+  .rotate-lock svg {
+    animation: rotate-hint 1.8s ease-in-out infinite;
+  }
+}
+@keyframes rotate-hint {
+  0%, 20% { transform: rotate(-90deg); }
+  60%, 100% { transform: rotate(0deg); }
 }
 .app-scroll {
   position: absolute;

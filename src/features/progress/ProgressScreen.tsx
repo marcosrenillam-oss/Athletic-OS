@@ -185,6 +185,14 @@ export const ProgressScreen = () => {
               </div>
             </div>
           )}
+          {muscles.length > 0 && (
+            <div className="section">
+              <SectionHead title="Trabajo por músculo" action="Ver músculos" to="/muscles" />
+              <div className="card">
+                <HBarList format={(v) => `${fmtNumber(v, 1)} series eq.`} items={muscles.map(([id, v]) => ({ label: muscleById(id as MuscleId).name, value: v, color: 'var(--blue)' }))} />
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -226,14 +234,6 @@ export const ProgressScreen = () => {
                 <div className="tiny muted">1RM estimado ({weightUnit()})</div>
                 <LineChart data={strength} color="var(--cyan)" format={(v) => fmtW(v)} />
               </button>
-            </div>
-          )}
-          {muscles.length > 0 && (
-            <div className="section">
-              <SectionHead title="Trabajo por músculo" action="Ver músculos" to="/muscles" />
-              <div className="card">
-                <HBarList format={(v) => `${fmtNumber(v, 1)} series eq.`} items={muscles.map(([id, v]) => ({ label: muscleById(id as MuscleId).name, value: v, color: 'var(--blue)' }))} />
-              </div>
             </div>
           )}
         </>

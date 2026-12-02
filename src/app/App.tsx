@@ -35,6 +35,16 @@ import { RanksScreen } from '@/features/progress/RanksScreen';
 import { ChallengesScreen } from '@/features/progress/ChallengesScreen';
 import { FriendsScreen } from '@/features/social/FriendsScreen';
 import { BrandLockup } from '@/components/Logo';
+import { Smartphone } from 'lucide-react';
+
+/** Solo vertical: en horizontal se cubre la app con un aviso para girar el móvil. */
+const RotateLock = () => (
+  <div className="rotate-lock" role="alert">
+    <Smartphone size={44} strokeWidth={1.8} />
+    <div className="h3">Gira el móvil</div>
+    <div className="small muted">ATHLETIC OS se usa en vertical.</div>
+  </div>
+);
 
 const useHydrated = () => {
   const [h, setH] = useState(useStore.persist.hasHydrated());
@@ -138,6 +148,7 @@ export const App = () => {
         <Routed />
       </Shell>
       <UiHost />
+      <RotateLock />
     </HashRouter>
   );
 };

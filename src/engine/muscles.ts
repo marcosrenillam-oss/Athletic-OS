@@ -17,9 +17,23 @@ import { isValidLog } from './validity';
  *  - A mejorar: por debajo del mínimo recomendado.
  *  - Regular: entre el mínimo y la mitad del rango.
  *  - Bien: por encima de la mitad del rango.
- *  - Sin datos: menos de 3 sesiones o de 7 días de historial.
- * Nivel (constancia en el tiempo, como antes): iniciación, buen nivel, avanzado, élite.
+ *  - Sin trabajar: ninguna carga en las últimas semanas.
+ * Cuenta desde la primera sesión: con poco historial la media se calcula sobre 7 días.
+ * Rango (constancia en el tiempo): iniciación, buen nivel, avanzado, élite.
+ * Nivel numérico: sube con todo el trabajo acumulado de cada músculo, en cualquier deporte.
  */
+
+/** Series equivalentes acumuladas para alcanzar cada nivel: 2·n·(n−1) → N2 = 4, N3 = 12, N4 = 24, N5 = 40… */
+const levelNeed = (n: number) => 2 * n * (n - 1);
+export const muscleLevel = (total: number) => {
+  // Sin trabajo no hay nivel; la primera sesión que lo trabaja ya lo pone en nivel 1
+  if (total <= 0) return { level: 0, progress: 0, toNext: 4, next: 4 };
+  let level = 1;
+  while (total >= levelNeed(level + 1)) level++;
+  const from = levelNeed(level);
+  const to = levelNeed(level + 1);
+  return { level, progress: (total - from) / (to - from), toNext: Math.round((to - total) * 10) / 10, next: to };
+};
 
 type Load = Partial<Record<MuscleId, number>>;
 
@@ -60,7 +74,7 @@ export const MUSCLE_STATE: Record<MuscleState, { name: string; color: string }> 
   good: { name: 'Bien', color: '#3ddc84' },
   ok: { name: 'Regular', color: '#f5c84b' },
   low: { name: 'A mejorar', color: '#ff6b4a' },
-  none: { name: 'Sin datos', color: '#5b6170' },
+  none: { name: 'Sin trabajar', color: '#5b6170' },
 };
 
 export interface MuscleStatus {
@@ -74,6 +88,9 @@ export interface MuscleStatus {
   weeksTrained: number;
   lastTrained?: ISODate;
   daysSince?: number;
+  level: number; // nivel por trabajo acumulado
+  levelProgress: number; // 0–1 hacia el siguiente
+  toNext: number; // series equivalentes que faltan
   bySport: Partial<Record<SportId, number>>; // reparto de la carga de las últimas 4 semanas
   weekly: { from: ISODate; sets: number }[]; // 12 semanas
 }
@@ -115,23 +132,23 @@ export const computeMuscleStatus = (logs: WorkoutLog[], ref: ISODate = today()):
     }
   }
 
-  const enoughData = valid.length >= 3 && historyDays >= 7;
   const out = {} as Record<MuscleId, MuscleStatus>;
   for (const def of MUSCLES) {
     const m = def.id;
     const [lo, hi] = def.weeklySets;
     const weeklyAvg = Math.round(((recent[m] ?? 0) / (windowDays / 7)) * 10) / 10;
     const mid = (lo + hi) / 2;
-    const state: MuscleState = !enoughData ? 'none' : weeklyAvg >= mid ? 'good' : weeklyAvg >= lo ? 'ok' : 'low';
+    const state: MuscleState = !(recent[m] ?? 0) ? 'none' : weeklyAvg >= mid ? 'good' : weeklyAvg >= lo ? 'ok' : 'low';
     const inRange16 = weekStarts.slice(0, -1).filter((w) => (perWeek[w]?.[m] ?? 0) >= lo).length;
     const weeksTrained = weeksSeen[m]?.size ?? 0;
     let rank: MuscleRankId = 'none';
-    if (historyWeeks >= 4 && (recent[m] ?? 0) >= 4) {
-      if (weeklyAvg >= hi * 0.9 && inRange16 >= 12) rank = 'elite';
-      else if (weeklyAvg >= hi * 0.7 && weeksTrained >= 8) rank = 'advanced';
-      else if (weeklyAvg >= lo) rank = 'good';
-      else rank = 'beginner';
+    if ((totals[m] ?? 0) > 0) {
+      rank = 'beginner';
+      if (historyWeeks >= 4 && weeklyAvg >= hi * 0.9 && inRange16 >= 12) rank = 'elite';
+      else if (historyWeeks >= 4 && weeklyAvg >= hi * 0.7 && weeksTrained >= 8) rank = 'advanced';
+      else if (historyWeeks >= 2 && weeklyAvg >= lo && weeksTrained >= 2) rank = 'good';
     }
+    const lv = muscleLevel(totals[m] ?? 0);
     out[m] = {
       id: m,
       state,
@@ -143,6 +160,9 @@ export const computeMuscleStatus = (logs: WorkoutLog[], ref: ISODate = today()):
       weeksTrained,
       lastTrained: last[m],
       daysSince: last[m] ? diffDays(ref, last[m]!) : undefined,
+      level: lv.level,
+      levelProgress: lv.progress,
+      toNext: lv.toNext,
       bySport: bySport[m] ?? {},
       weekly: weekStarts.slice(-12).map((w) => ({ from: w, sets: Math.round((perWeek[w]?.[m] ?? 0) * 10) / 10 })),
     };

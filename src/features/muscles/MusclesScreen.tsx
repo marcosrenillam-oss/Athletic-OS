@@ -11,7 +11,8 @@ import { muscleById, MUSCLE_RANK_NAMES, sportById } from '@/data/catalog';
 import { BodyMap } from '@/components/BodyMap';
 import { BarChart, HBarList } from '@/components/Charts';
 import { cssVar, Segmented, SectionHead, Sheet } from '@/ui/ui';
-import { formatDate, relativeDay } from '@/utils/date';
+import { diffDays, formatDate, relativeDay, today } from '@/utils/date';
+import { isValidLog } from '@/engine/validity';
 import { fmtNumber } from '@/utils/format';
 
 type Mode = 'state' | 'rank' | 'week';
@@ -33,7 +34,12 @@ export const MusclesScreen = () => {
   const status = useMemo(() => computeMuscleStatus(logs), [logs]);
   const list = Object.values(status);
   const groups = STATE_ORDER.map((st) => ({ st, items: list.filter((m) => m.state === st).sort((a, b) => b.score - a.score) }));
-  const noData = list.every((m) => m.state === 'none');
+  const noData = list.every((m) => m.total === 0);
+  const historyDays = useMemo(() => {
+    const first = logs.filter(isValidLog).map((l) => l.date).sort()[0];
+    return first ? diffDays(today(), first) + 1 : 0;
+  }, [logs]);
+  const byLevel = [...list].filter((m) => m.total > 0).sort((a, b) => b.level - a.level || b.levelProgress - a.levelProgress);
 
   const maxLast7 = Math.max(1, ...list.map((s) => s.last7));
   const fills: Partial<Record<MuscleId, string>> = {};
@@ -112,22 +118,37 @@ export const MusclesScreen = () => {
         </div>
       </div>
       <p className="tiny muted center mt-8">Toca un músculo para ver su ficha.</p>
+      {!noData && historyDays < 7 && (
+        <div className="card tight mt-8 small text-2">
+          Valoración provisional: llevas {historyDays} {historyDays === 1 ? 'día' : 'días'} registrando. Ya cuenta todo lo que haces (también running, fútbol o natación) y se afina a partir de la primera semana.
+        </div>
+      )}
 
       {noData ? (
         <div className="card section">
-          <div className="h3">Aún no hay datos suficientes</div>
-          <p className="small text-2 mt-4">Registra al menos 3 entrenamientos durante una semana, de cualquier deporte, y verás qué músculos tienes bien y cuáles conviene trabajar.</p>
+          <div className="h3">Registra tu primer entrenamiento</div>
+          <p className="small text-2 mt-4">Desde la primera sesión, de cualquier deporte (gimnasio, running, fútbol, natación, ciclismo…), verás qué músculos trabajas, su nivel y cuáles conviene reforzar.</p>
+        </div>
+      ) : mode === 'rank' ? (
+        <div className="section">
+          <SectionHead title="Nivel por músculo" />
+          <p className="tiny muted" style={{ marginTop: -6, marginBottom: 10 }}>Sube con todo el trabajo que acumulas, en cualquier deporte.</p>
+          <div className="list">
+            {byLevel.map((m) => (
+              <LevelRow key={m.id} m={m} color={colors[m.rank]} onClick={() => open(m.id)} />
+            ))}
+          </div>
         </div>
       ) : (
         groups
-          .filter((g) => g.items.length && g.st !== 'none')
+          .filter((g) => g.items.length)
           .map((g) => {
             const Icon = STATE_ICON[g.st];
             return (
               <div key={g.st} className="section">
                 <div className="section-head">
                   <h2 className="h3 row" style={{ ['--gap' as string]: '8px' }}>
-                    <Icon size={18} color={MUSCLE_STATE[g.st].color} /> {g.st === 'good' ? 'Estás bien en' : g.st === 'ok' ? 'Regular en' : 'A mejorar'}
+                    <Icon size={18} color={MUSCLE_STATE[g.st].color} /> {g.st === 'good' ? 'Estás bien en' : g.st === 'ok' ? 'Regular en' : g.st === 'low' ? 'A mejorar' : 'Sin trabajar últimamente'}
                   </h2>
                   <span className="tiny muted">{g.items.length}</span>
                 </div>
@@ -190,8 +211,12 @@ export const MusclesScreen = () => {
             <li><b style={{ color: MUSCLE_STATE.good.color }}>Bien:</b> por encima de la mitad del rango.</li>
             <li><b style={{ color: MUSCLE_STATE.ok.color }}>Regular:</b> entre el mínimo y la mitad del rango.</li>
             <li><b style={{ color: MUSCLE_STATE.low.color }}>A mejorar:</b> por debajo del mínimo.</li>
+            <li><b>Sin trabajar:</b> no ha recibido trabajo en las últimas semanas.</li>
           </ul>
-          <p>La vista <b>Nivel</b> mide la constancia en el tiempo (iniciación, buen nivel, avanzado, élite).</p>
+          <p>
+            <b>Nivel</b>: cada músculo sube de nivel con el trabajo acumulado de todos tus deportes (nivel 2 a las 4 series equivalentes, nivel 3 a las 12, nivel 4 a las 24…). Su color indica la constancia: iniciación, buen nivel, avanzado y élite.
+          </p>
+          <p>Desde la primera sesión ya cuenta; con menos de una semana de registro la valoración es provisional.</p>
         </div>
       </Sheet>
     </div>
@@ -205,7 +230,10 @@ const MuscleRow = ({ m, onClick }: { m: MuscleStatus; onClick: () => void }) => 
     <button className="list-row" onClick={onClick}>
       <div className="grow">
         <div className="row between small">
-          <span className="bold">{def.name}</span>
+          <span className="bold">
+            {def.name}
+            {m.level > 0 && <span className="tag" style={{ marginLeft: 6, height: 18, fontSize: 10.5 }}>Nv {m.level}</span>}
+          </span>
           <span className="muted kbd-num">{m.score}%</span>
         </div>
         <div className="bar mt-4" style={{ height: 6 }}>
@@ -220,6 +248,25 @@ const MuscleRow = ({ m, onClick }: { m: MuscleStatus; onClick: () => void }) => 
     </button>
   );
 };
+
+const LevelRow = ({ m, color, onClick }: { m: MuscleStatus; color: string; onClick: () => void }) => (
+  <button className="list-row" onClick={onClick}>
+    <div className="num center" style={{ width: 42, height: 42, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 20, background: `color-mix(in srgb, ${color} 18%, transparent)`, color, flexShrink: 0 }}>
+      {m.level}
+    </div>
+    <div className="grow">
+      <div className="row between small">
+        <span className="bold">{muscleById(m.id).name}</span>
+        <span className="tiny" style={{ color }}>{MUSCLE_RANK_NAMES[m.rank]}</span>
+      </div>
+      <div className="bar mt-4" style={{ height: 6 }}>
+        <span style={{ width: `${Math.round(m.levelProgress * 100)}%`, background: color }} />
+      </div>
+      <div className="tiny muted mt-4">Faltan {fmtNumber(m.toNext, 1)} series eq. para el nivel {m.level + 1}</div>
+    </div>
+    <ChevronRight size={16} className="chev" />
+  </button>
+);
 
 const MuscleSheet = ({ m, onClose, sex, onExercise }: { m: MuscleStatus | null; onClose: () => void; sex: 'male' | 'female'; onExercise: (id: string) => void }) => {
   const profile = useStore((s) => s.profile);
@@ -242,7 +289,7 @@ const MuscleSheet = ({ m, onClose, sex, onExercise }: { m: MuscleStatus | null; 
         ? `Vas bien encaminado. Para llevarlo a "Bien", acércate a ${Math.round((lo + hi) / 2)} series/semana.`
         : m.state === 'good'
           ? 'Buen volumen de trabajo. Mantén la constancia y prioriza la calidad de cada serie.'
-          : 'Aún no hay datos suficientes para valorarlo.';
+          : 'No ha recibido trabajo en las últimas semanas. Prueba alguno de estos ejercicios.';
   return (
     <Sheet open onClose={onClose} title={def.name}>
       <div className="stack">
@@ -257,6 +304,20 @@ const MuscleSheet = ({ m, onClose, sex, onExercise }: { m: MuscleStatus | null; 
           </div>
         </div>
         <p className="small text-2">{advice}</p>
+        <div className="card tight">
+          <div className="row between">
+            <span className="small bold">{m.level > 0 ? `Nivel ${m.level}` : 'Aún sin nivel'}</span>
+            <span className="tiny muted">{MUSCLE_RANK_NAMES[m.rank]}</span>
+          </div>
+          <div className="bar mt-8" style={{ height: 8 }}>
+            <span style={{ width: `${Math.round(m.levelProgress * 100)}%`, background: 'var(--gold, #f5c84b)' }} />
+          </div>
+          <div className="tiny muted mt-4">
+            {m.level > 0
+              ? `${fmtNumber(m.total, 1)} series equivalentes acumuladas · faltan ${fmtNumber(m.toNext, 1)} para el nivel ${m.level + 1}`
+              : 'Cualquier sesión que lo trabaje, de cualquier deporte, lo pone en nivel 1.'}
+          </div>
+        </div>
         <div className="grid-3">
           <div className="card tight"><div className="num" style={{ fontSize: 20 }}>{fmtNumber(m.weeklyAvg, 1)}</div><div className="tiny muted">Series/sem</div></div>
           <div className="card tight"><div className="num" style={{ fontSize: 20 }}>{fmtNumber(m.last7, 1)}</div><div className="tiny muted">Últimos 7 días</div></div>
