@@ -12,6 +12,7 @@ import { diffDays, today } from '@/utils/date';
 import { fmtMinutes, fmtNumber } from '@/utils/format';
 import { buildSnapshot, decodeSnapshot, encodeSnapshot, friendLink } from './athleteCode';
 import { shareLink } from './share';
+import { DuelSheet } from './DuelSheet';
 
 type Metric = 'week' | 'level' | 'streak' | 'records';
 const METRIC: Record<Metric, { label: string; value: (f: FriendSnapshot) => number; fmt: (v: number) => string }> = {
@@ -33,7 +34,8 @@ export const FriendsScreen = () => {
   const [qs, setQs] = useSearchParams();
   const [metric, setMetric] = useState<Metric>('week');
   const [paste, setPaste] = useState('');
-  const me = useMemo(() => buildSnapshot(st), [st.profile, st.logs, st.challenges]);
+  const me = useMemo(() => buildSnapshot(st), [st.profile, st.logs, st.challenges, st.bodyScans]);
+  const [duel, setDuel] = useState<FriendSnapshot | null>(null);
   const myCode = me ? encodeSnapshot(me) : '';
 
   const add = (raw: string, joinId?: string | null) => {
@@ -122,7 +124,7 @@ export const FriendsScreen = () => {
             {board.map((f, i) => {
               const age = f.isMe ? 0 : diffDays(today(), f.at);
               return (
-                <div key={f.id} className="list-row" style={f.isMe ? { background: 'color-mix(in srgb, var(--accent) 8%, transparent)' } : undefined}>
+                <div key={f.id} className="list-row" style={f.isMe ? { background: 'color-mix(in srgb, var(--accent) 8%, transparent)' } : { cursor: 'pointer' }} onClick={f.isMe ? undefined : () => setDuel(f)}>
                   <span className="num" style={{ width: 22, fontSize: 18, color: i === 0 ? 'var(--gold)' : 'var(--muted)' }}>{i === 0 ? <Crown size={18} /> : i + 1}</span>
                   <Avatar config={f.av} size={38} ring={false} />
                   <div className="grow">
@@ -131,7 +133,7 @@ export const FriendsScreen = () => {
                   </div>
                   <span className="small bold kbd-num">{METRIC[metric].fmt(METRIC[metric].value(f))}</span>
                   {!f.isMe && (
-                    <button className="icon-btn sm plain" aria-label={`Quitar a ${f.n}`} onClick={async () => { if (await confirmAction(`¿Quitar a ${f.n}?`, { danger: true, ok: 'Quitar' })) st.removeFriend(f.id); }}>
+                    <button className="icon-btn sm plain" aria-label={`Quitar a ${f.n}`} onClick={async (e) => { e.stopPropagation(); if (await confirmAction(`¿Quitar a ${f.n}?`, { danger: true, ok: 'Quitar' })) st.removeFriend(f.id); }}>
                       <Trash2 size={15} />
                     </button>
                   )}
@@ -141,6 +143,8 @@ export const FriendsScreen = () => {
           </div>
         )}
         {metric === 'week' && st.friends.length > 0 && <p className="tiny muted mt-8">Minutos de la semana según la última actualización de cada amigo.</p>}
+        {st.friends.length > 0 && <p className="tiny muted mt-4">Toca a un amigo para el cara a cara músculo a músculo.</p>}
+        {me && duel && <DuelSheet me={me} friend={duel} onClose={() => setDuel(null)} />}
       </div>
 
       <div className="section card">

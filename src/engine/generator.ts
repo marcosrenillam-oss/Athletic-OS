@@ -30,6 +30,8 @@ export interface CoachRequest {
   avoid: MuscleId[];
   disliked: string[];
   easy?: boolean; // limitar intensidad por carga / recuperación
+  /** Músculos concretos a priorizar (p. ej. tus puntos débiles medidos). */
+  target?: MuscleId[];
   seed?: number;
 }
 
@@ -119,6 +121,22 @@ const candidatesFor = (req: CoachRequest, pattern: MovementPattern, used: Set<st
   );
 };
 
+const NO_TARGET_PATTERNS: MovementPattern[] = ['mobility', 'stretch', 'cardio', 'sprint', 'agility'];
+/** Candidatos que trabajan un músculo concreto como principal. */
+const candidatesForMuscle = (req: CoachRequest, m: MuscleId, used: Set<string>): Exercise[] => {
+  const cap = maxDifficulty(req.level);
+  return allExercises().filter(
+    (x) =>
+      x.primary.includes(m) &&
+      !NO_TARGET_PATTERNS.includes(x.pattern) &&
+      !used.has(x.id) &&
+      !req.disliked.includes(x.id) &&
+      !x.primary.some((p) => req.avoid.includes(p)) &&
+      x.difficulty <= cap &&
+      hasEquipment(x, req.equipment),
+  );
+};
+
 const scoreExercise = (x: Exercise, req: CoachRequest, r: () => number) => {
   let s = r() * 1.5;
   if (x.goals.includes(req.goal)) s += 2;
@@ -139,9 +157,10 @@ const buildExercises = (req: CoachRequest, focus: Focus, params: Params, workBud
   const patterns = FOCUS_PATTERNS[focus];
   let spent = 0;
   let guard = 0;
+  const targets = req.target?.filter((m) => !req.avoid.includes(m)) ?? [];
   for (let i = 0; spent < workBudgetSec && guard < 24; i++, guard++) {
     const pattern = patterns[i % patterns.length];
-    const cands = candidatesFor(req, pattern, used);
+    const cands = targets.length ? candidatesForMuscle(req, targets[i % targets.length], used) : candidatesFor(req, pattern, used);
     if (!cands.length) continue;
     const pick = cands.map((x) => ({ x, s: scoreExercise(x, req, r) })).sort((a, b) => b.s - a.s)[0].x;
     const isAccessory = pick.tags?.includes('isolation') || ['shoulder_raise', 'elbow_flexion', 'elbow_extension', 'calf'].includes(pick.pattern);
@@ -217,7 +236,7 @@ export const generateStrengthOptions = (req: CoachRequest): SessionOption[] => {
     name,
     difference,
     plan: {
-      title: `${FOCUS_NAMES[focus]} · ${name}`,
+      title: `${req.target?.length ? 'Puntos débiles' : FOCUS_NAMES[focus]} · ${name}`,
       sport: req.sport,
       goal: req.goal,
       minutes: warm + cool + estimateMinutes(exs),

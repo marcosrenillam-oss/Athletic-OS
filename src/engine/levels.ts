@@ -51,6 +51,8 @@ export interface LevelsResult {
   overall: { score: number; label: string; rank: MuscleRankId; measured: number } | null;
   bodyweightKg: number;
   bodyweightEstimated: boolean;
+  /** Nivel de cada ejercicio medido (mejor marca), con el objetivo para el siguiente. */
+  exercises: Record<string, Evidence & { rank: MuscleRankId; label: string; progress: number }>;
 }
 
 const decay = (score: number, date: ISODate, ref: ISODate) => {
@@ -121,7 +123,17 @@ export const computeMuscleLevels = (logs: WorkoutLog[], profile: UserProfile | n
       }
     }
   }
+  const exercises: LevelsResult['exercises'] = {};
   for (const ev of Object.values(bestByEx)) {
+    const t = tierOf(ev.score);
+    const nextIdx = Math.floor(ev.score) + 1;
+    exercises[ev.exerciseId!] = {
+      ...ev,
+      rank: t.tier.id,
+      label: t.label,
+      progress: t.progress,
+      next: ev.t && ev.target && nextIdx <= 5 ? `${TIERS[nextIdx].name}: ${ev.target(ev.t[nextIdx - 1])}` : undefined,
+    };
     const ex = getExercise(ev.exerciseId!)!;
     offer(strength, ex.primary, ev);
     offer(strength, ex.secondary, ev, 1);
@@ -212,6 +224,7 @@ export const computeMuscleLevels = (logs: WorkoutLog[], profile: UserProfile | n
     muscles,
     overall: measured.length ? { score: avg, label: ot.label, rank: ot.tier.id, measured: measured.length } : null,
     bodyweightKg: bw,
+    exercises,
     bodyweightEstimated: !(profile?.weightKg && profile.weightKg > 25),
   };
 };

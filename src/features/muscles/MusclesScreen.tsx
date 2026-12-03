@@ -18,6 +18,22 @@ import { cssVar, Segmented, SectionHead, Sheet } from '@/ui/ui';
 import { formatDate, relativeDay } from '@/utils/date';
 import { fmtNumber, fmtW } from '@/utils/format';
 import { useLevels } from './useLevels';
+import { generateOptions } from '@/engine/generator';
+import { requestFromProfile } from '@/engine/planner';
+import { useCoach } from '@/features/coach/coachState';
+import { Zap } from 'lucide-react';
+import type { UserProfile } from '@/domain/types';
+
+/** Abre el coach con una sesión centrada en unos músculos concretos. */
+const useTrainMuscles = () => {
+  const coach = useCoach();
+  const nav = useNavigate();
+  return (profile: UserProfile, target: MuscleId[]) => {
+    const req = requestFromProfile(profile, { target, focus: 'full', seed: Date.now() % 1000 });
+    coach.set({ request: req, options: generateOptions(req) });
+    nav('/coach/result');
+  };
+};
 
 type Mode = 'level' | 'volume' | 'week';
 const STATE_ORDER: MuscleState[] = ['good', 'ok', 'low', 'none'];
@@ -39,6 +55,7 @@ export const MusclesScreen = () => {
   const [detail, setDetail] = useState(false);
   const [help, setHelp] = useState(false);
   const levels = useLevels();
+  const trainMuscles = useTrainMuscles();
   const status = useMemo(() => computeMuscleStatus(logs), [logs]);
   const wp = weakPoints(levels);
   const lastScan = scans[scans.length - 1];
@@ -166,6 +183,14 @@ export const MusclesScreen = () => {
                   ))}
                 </div>
               )}
+              {(() => {
+                const target = [...new Set([...wp.weak.slice(0, 3).map((m) => m.id), ...(lastScan ? BODY_TYPES[lastScan.sex][lastScan.bodyType].priorities : [])])].slice(0, 4);
+                return target.length ? (
+                  <button className="btn primary block mt-8" onClick={() => trainMuscles(profile, target)}>
+                    <Zap size={16} /> Entrenar mis puntos débiles
+                  </button>
+                ) : null;
+              })()}
               {lastScan && (
                 <div className="card tight mt-8 small text-2 row" style={{ alignItems: 'flex-start' }}>
                   <Target size={16} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
@@ -262,7 +287,7 @@ export const MusclesScreen = () => {
         </>
       )}
 
-      <MuscleSheet level={detail && sel ? levels.muscles[sel] : null} vol={sel ? status[sel] : null} onClose={() => setDetail(false)} sex={sex} onExercise={(id) => nav(`/train/exercise/${id}`)} bodyweight={levels.bodyweightKg} />
+      <MuscleSheet level={detail && sel ? levels.muscles[sel] : null} vol={sel ? status[sel] : null} onClose={() => setDetail(false)} sex={sex} onExercise={(id) => nav(`/train/exercise/${id}`)} bodyweight={levels.bodyweightKg} onTrain={(m) => trainMuscles(profile, [m])} />
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Cómo se mide tu nivel">
         <div className="stack small text-2">
@@ -358,7 +383,7 @@ const EvidenceCard = ({ e }: { e: Evidence }) => {
   );
 };
 
-const MuscleSheet = ({ level, vol, onClose, sex, onExercise, bodyweight }: { level: MuscleLevel | null; vol: MuscleStatus | null; onClose: () => void; sex: 'male' | 'female'; onExercise: (id: string) => void; bodyweight: number }) => {
+const MuscleSheet = ({ level, vol, onClose, sex, onExercise, bodyweight, onTrain }: { level: MuscleLevel | null; vol: MuscleStatus | null; onClose: () => void; sex: 'male' | 'female'; onExercise: (id: string) => void; bodyweight: number; onTrain: (m: MuscleId) => void }) => {
   const profile = useStore((s) => s.profile);
   const colors = useStore((s) => s.settings.rankColors);
   if (!level || !vol) return null;
@@ -418,6 +443,10 @@ const MuscleSheet = ({ level, vol, onClose, sex, onExercise, bodyweight }: { lev
             </button>
           )
         )}
+
+        <button className="btn primary block" onClick={() => onTrain(level.id)}>
+          <Zap size={16} /> Entrenar {def.name.toLowerCase()} hoy
+        </button>
 
         <div className="eyebrow">Volumen semanal</div>
         <div className="grid-3">

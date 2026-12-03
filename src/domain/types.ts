@@ -460,5 +460,6 @@ export interface FriendSnapshot {
   w: { s: number; m: number }[]; // últimas 4 semanas (0 = semana actual): sesiones y minutos
   sp: string[]; // deportes principales
   ch: { id: string; j: ISODate; c: number; t: number }[]; // retos activos
+  ml?: number[]; // nivel medido de cada músculo (orden del catálogo, 0 = sin medir), para el cara a cara
   at: ISODate; // fecha de la instantánea
 }

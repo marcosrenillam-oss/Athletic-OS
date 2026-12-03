@@ -6,8 +6,6 @@ import type { BadgeTier, UnlockedAchievement } from '@/engine/achievements';
 import { useStore } from '@/store/store';
 import { useDerived } from '@/store/derived';
 import { levelFromXp, RANKS } from '@/engine/xp';
-import { exerciseName } from '@/engine/exerciseLookup';
-import { workingSets } from '@/engine/metrics';
 import { sportById } from '@/data/catalog';
 import { SportBadge } from '@/components/SportIcon';
 import { useNavigate } from 'react-router-dom';
@@ -67,11 +65,7 @@ export const RanksScreen = () => {
   // Niveles por deporte (misma curva sobre el XP de cada deporte)
   const sportLevels = Object.entries(d.xp.bySport).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)) as [SportId, number][];
 
-  // Niveles por ejercicio: XP de ejercicio = 3 por serie efectiva + 20 por récord
-  const exXp: Record<string, number> = {};
-  for (const l of logs) for (const e of l.gym?.exercises ?? []) exXp[e.exerciseId] = (exXp[e.exerciseId] ?? 0) + workingSets(e).length * 3;
-  for (const ev of d.records.events) if (!ev.baseline && ev.exerciseId) exXp[ev.exerciseId] = (exXp[ev.exerciseId] ?? 0) + 20;
-  const topEx = Object.entries(exXp).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const topEx = Object.values(levels.exercises).sort((a, b) => b.score - a.score).slice(0, 8);
   const recentXp = d.xp.breakdown.filter((b) => b.valid).slice(-6).reverse();
   const logTitle = (id: string) => logs.find((l) => l.id === id)?.title ?? '';
 
@@ -192,17 +186,19 @@ export const RanksScreen = () => {
         <div className="section">
           <SectionHead title="Nivel por ejercicio" />
           <div className="list">
-            {topEx.map(([id, xp]) => {
-              const lv = levelFromXp(xp);
-              return (
-                <div key={id} className="list-row">
-                  <div className="grow">
-                    <div className="row between small"><span className="bold ellipsis">{exerciseName(id)}</span><span className="muted">Nivel {lv.level}</span></div>
-                    <div className="mt-4"><Bar value={lv.progress} /></div>
+            {topEx.map((e) => (
+              <button key={e.exerciseId} className="list-row" onClick={() => nav(`/train/exercise/${e.exerciseId}`)}>
+                <TierBadge rank={e.rank} sub={e.label.split(' ')[1]} size={36} />
+                <div className="grow" style={{ minWidth: 0 }}>
+                  <div className="row between small" style={{ flexWrap: 'nowrap' }}>
+                    <span className="bold ellipsis">{e.source}</span>
+                    <span className="tiny bold" style={{ color: colors[e.rank], whiteSpace: 'nowrap' }}>{e.label}</span>
                   </div>
+                  <div className="mt-4"><Bar value={e.progress} /></div>
+                  <div className="tiny muted mt-4 ellipsis">{e.next ?? e.detail}</div>
                 </div>
-              );
-            })}
+              </button>
+            ))}
           </div>
         </div>
       )}

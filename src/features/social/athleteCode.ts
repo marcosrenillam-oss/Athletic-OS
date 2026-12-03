@@ -5,6 +5,8 @@ import { challengeById } from '@/data/challenges';
 import { challengeProgress } from '@/engine/challenges';
 import { RANKS } from '@/engine/xp';
 import { today } from '@/utils/date';
+import { computeMuscleLevels } from '@/engine/levels';
+import { MUSCLES } from '@/data/catalog';
 
 /**
  * Código de atleta: instantánea pública codificada en base64url para compartir
@@ -14,7 +16,7 @@ import { today } from '@/utils/date';
 const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 
-export const buildSnapshot = (s: Pick<PersistedState, 'profile' | 'logs' | 'challenges'>): FriendSnapshot | null => {
+export const buildSnapshot = (s: Pick<PersistedState, 'profile' | 'logs' | 'challenges'> & { bodyScans?: PersistedState['bodyScans'] }): FriendSnapshot | null => {
   const p = s.profile;
   if (!p) return null;
   const d = derive(s.logs);
@@ -34,9 +36,11 @@ export const buildSnapshot = (s: Pick<PersistedState, 'profile' | 'logs' | 'chal
     .filter((x) => x.pr.status === 'active' || x.pr.status === 'completed')
     .slice(0, 6)
     .map(({ c, pr }) => ({ id: c.id, j: c.joinedAt, c: pr.current, t: pr.target }));
+  const lv = computeMuscleLevels(s.logs, p, s.bodyScans ?? []);
+  const ml = MUSCLES.map((m) => Math.round((lv.muscles[m.id].score ?? 0) * 10) / 10);
   const { photo: _photo, ...av } = p.avatar;
   void _photo;
-  return { v: 1, id: p.id, n: p.name.slice(0, 40), av, lv: d.level.level, rk: d.rank.rank.id, xp: d.xp.total, st: st.days, sw: st.weeks, pr: d.prCount, w, sp, ch, at: today() };
+  return { v: 1, id: p.id, n: p.name.slice(0, 40), av, lv: d.level.level, rk: d.rank.rank.id, xp: d.xp.total, st: st.days, sw: st.weeks, pr: d.prCount, w, sp, ch, ml, at: today() };
 };
 
 export const encodeSnapshot = (f: FriendSnapshot) => b64url(JSON.stringify(f));
@@ -75,6 +79,7 @@ export const decodeSnapshot = (code: string): FriendSnapshot => {
       .map((x) => x as Record<string, unknown>)
       .filter((x) => typeof x.id === 'string' && challengeById(x.id as string))
       .map((x) => ({ id: x.id as string, j: date(x.j), c: num(x.c), t: num(x.t) })),
+    ml: Array.isArray(raw.ml) ? MUSCLES.map((_, i) => Math.min(5.99, num((raw.ml as unknown[])[i], 6))) : undefined,
     at: date(raw.at),
   };
 };

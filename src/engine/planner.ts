@@ -242,5 +242,6 @@ export const requestFromProfile = (p: UserProfile | null, over: Partial<CoachReq
   avoid: over.avoid ?? p?.avoidMuscles ?? [],
   disliked: over.disliked ?? p?.dislikedExercises ?? [],
   easy: over.easy,
+  target: over.target,
   seed: over.seed ?? 1,
 });

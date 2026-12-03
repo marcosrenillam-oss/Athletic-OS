@@ -1,3 +1,5 @@
+import { useLevels } from '@/features/muscles/useLevels';
+import { TierBadge } from '@/components/TierBadge';
 import { bodyOf } from '@/domain/profile';
 import { useMemo } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -25,6 +27,7 @@ export const ExerciseDetail = () => {
   const nav = useNavigate();
   const startTpl = useStartTemplate();
   const hist = useMemo(() => exerciseHistory(st.logs, id), [st.logs, id]);
+  const lvl = useLevels().exercises[id ?? ''];
   if (!ex) return <Navigate to="/train/library" replace />;
 
   const fav = st.favorites.includes(id);
@@ -73,6 +76,19 @@ export const ExerciseDetail = () => {
         {showFront && <BodyMap sex={sex} view="front" fills={fills} opacity={opacity} height={showBack ? 230 : 260} />}
         {showBack && <BodyMap sex={sex} view="back" fills={fills} opacity={opacity} height={showFront ? 230 : 260} />}
       </div>
+      {lvl && (
+        <div className="card row mt-8" style={{ ['--gap' as string]: '12px' }}>
+          <TierBadge rank={lvl.rank} sub={lvl.label.split(' ')[1]} size={50} />
+          <div className="grow" style={{ minWidth: 0 }}>
+            <div className="row between small" style={{ flexWrap: 'nowrap' }}>
+              <span className="bold">Tu nivel en este ejercicio</span>
+              <span className="tiny bold" style={{ color: st.settings.rankColors[lvl.rank], whiteSpace: 'nowrap' }}>{lvl.label}</span>
+            </div>
+            <div className="tiny text-2 mt-4">{lvl.detail}</div>
+            {lvl.next && <div className="tiny mt-4" style={{ color: 'var(--accent)' }}>{lvl.next}</div>}
+          </div>
+        </div>
+      )}
       <div className="row wrap mt-16" style={{ ['--gap' as string]: '6px' }}>
         <span className="tag" style={cssVar({ c: 'var(--blue)' })}>{PATTERN_NAMES[ex.pattern]}</span>
         <span className="tag" style={cssVar({ c: ['var(--green)', 'var(--gold)', 'var(--red)'][ex.difficulty - 1] })}>{['Fácil', 'Intermedio', 'Difícil'][ex.difficulty - 1]}</span>
